@@ -347,3 +347,11 @@ third party. See [`server/README.md`](server/README.md) for the full security mo
 
 There is no email and no password reset — **if a user forgets their password, an admin can only
 delete the account, not recover it.**
+
+## Mod Hub (`mods.html`)
+
+Searches Modrinth live (`api.modrinth.com`, CORS-open) for Minecraft **1.8.8, 1.12.2 and 1.12.1**
+mods: search, loader and category filters, sort, load-more, and a Download button that resolves
+the newest matching file at click time (only `modrinth.com` hosts are ever linked). If Modrinth is
+unreachable it falls back to `data/mods.js`, a snapshot made by `python3 tools/gen-mods.py`.
+These are Java Edition (Forge) mods for the launcher; the in-browser Eaglercraft builds cannot load them.

@@ -30718,5 +30718,19 @@
         "schoolRisk": "low",
         "host": "nebula-cdn",
         "dateAdded": "2026-11-19"
+    },
+    {
+        "id": "flash-fairy-tale-vs-one-piece",
+        "title": "Fairy Tale vs One Piece",
+        "category": "fighting",
+        "description": "Fairy Tail meets One Piece in the classic anime brawler by 5DPLAY (v1.1). 25 fighters including Natsu, Luffy, Zoro, Lucy and Ace, 1P or 2P, CPU levels and a boss mode. Self-hosted with every fighter and music file. Player 1: WASD to move, J to select, U I O J K L to attack.",
+        "gradient": "linear-gradient(135deg, #ef4444, #1d4ed8)",
+        "source": "games/flash.html?swf=/games/swf/fairy-tale-vs-one-piece/game.swf",
+        "direct": "games/flash.html?swf=/games/swf/fairy-tale-vs-one-piece/game.swf",
+        "platform": "local",
+        "embed": "allowed",
+        "schoolRisk": "low",
+        "icon": "",
+        "dateAdded": "2026-12-10"
     }
 ]

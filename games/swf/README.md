@@ -51,7 +51,9 @@ for these repairs: existing favourites/history/save keys stay attached.
 ## Fairy Tale vs One Piece (Fairy Tail vs One Piece v1.1, 5DPLAY)
 
 `fairy-tale-vs-one-piece/game.swf` is a **loader** (SWF v8, AS2). At runtime it pulls
-`fighter/*.swf` (25 fighters) and `music/*.mp3` (12 tracks) relative to its own folder, so
-keep the layout intact. `keysound1/2.mp3` are embedded linkage names, not files.
+`fighter/*.swf` (25 fighters) and `music/*.mp3` (12 tracks) from
+`fairy-tail-vs-one-piece/11/` *inside* its own folder (the loader hard-codes the original
+site's path prefix; with the files one level up every fighter 404s and the loading bar never
+finishes). Keep the layout intact. `keysound1/2.mp3` are embedded linkage names, not files.
 Players: WASD to move, J to select, U I O J K L to attack. The intro is heavy, so it
 runs slowly in browsers without hardware acceleration.

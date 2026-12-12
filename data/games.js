@@ -2242,7 +2242,7 @@ window.GAME_CATALOG = [
     },
     {
         "id": "eaglercraft-1-12-2",
-        "title": "Eaglercraft 1.12.2",
+        "title": "Eaglercraft 1.12.2 (old, being replaced)",
         "category": "minecraft",
         "description": "Minecraft 1.12.2 in the browser, the recommended version. Off-hand, the F key for PatentSMP abilities, and PatentSMP already in the server list.",
         "gradient": "linear-gradient(135deg, #5b8a3c, #7a5a3a)",
@@ -2253,7 +2253,7 @@ window.GAME_CATALOG = [
         "embed": "allowed",
         "schoolRisk": "low",
         "dateAdded": "2026-11-22",
-        "notice": "Downloads a 17 MB game file the first time, then it is cached. Click Play once so sound can start. Needs a recent Chrome, Edge or Firefox. Worlds do not carry over from 1.8.8."
+        "notice": "WARNING: this version is broken and is being replaced by \"Minecraft 1.12.2 fixed\". Save your data now: use Backup/export on your worlds before it is removed. Worlds do not carry over automatically."
     },
     {
         "id": "eaglercraft-1-8-8",
@@ -30734,5 +30734,35 @@ window.GAME_CATALOG = [
         "schoolRisk": "low",
         "icon": "",
         "dateAdded": "2026-12-10"
+    },
+    {
+        "id": "eaglercraft-1-12-2-fixed",
+        "title": "Minecraft 1.12.2 fixed",
+        "description": "The replacement 1.12.2: a fresh, working build with PatentSMP in the server list, the in-game Mods hub, client mods (fullbright, zoom, HUD editor) and resource packs. Open to LAN is not available in this build; use 1.8.8 for LAN.",
+        "source": "1.12.2-fixed/index.html",
+        "direct": "1.12.2-fixed/index.html",
+        "notice": "Downloads a ~45 MB game file the first time, then it is cached. Worlds are stored separately from the old 1.12.2: export worlds from the old version first (Backup).",
+        "category": "minecraft",
+        "gradient": "linear-gradient(135deg, #5b8a3c, #7a5a3a)",
+        "host": "minecraft",
+        "platform": "local",
+        "embed": "allowed",
+        "schoolRisk": "low",
+        "dateAdded": "2026-12-11"
+    },
+    {
+        "id": "eaglercraft-1-5-2",
+        "title": "Minecraft 1.5.2",
+        "description": "Eaglercraft 1.5.2 Service Pack 2: the classic 1.5.2 in your browser, with LAN and the in-game Mods hub for client mods and HUD.",
+        "source": "1.5.2/index.html",
+        "direct": "1.5.2/index.html",
+        "notice": "Press any key to enable sound when it loads. Real gameplay mods are not available for 1.5.2, only client mods.",
+        "category": "minecraft",
+        "gradient": "linear-gradient(135deg, #5b8a3c, #7a5a3a)",
+        "host": "minecraft",
+        "platform": "local",
+        "embed": "allowed",
+        "schoolRisk": "low",
+        "dateAdded": "2026-12-11"
     }
 ];

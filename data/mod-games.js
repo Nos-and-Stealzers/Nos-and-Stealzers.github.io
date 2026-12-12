@@ -10,6 +10,8 @@ window.MOD_GAMES = {
   "chromaincident": "values",
   "dino": "dino",
   "eaglercraft-1-12-2": "minecraft",
+  "eaglercraft-1-12-2-fixed": "minecraft",
+  "eaglercraft-1-5-2": "minecraft",
   "eaglercraft-1-8-8": "minecraft",
   "eaglercraft-26-1-2": "minecraft",
   "ext-2048-gd4ark": "values",

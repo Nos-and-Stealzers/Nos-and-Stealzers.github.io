@@ -30736,10 +30736,10 @@
     {
         "id": "eaglercraft-1-12-2-fixed",
         "title": "Minecraft 1.12.2 fixed",
-        "description": "The replacement 1.12.2: a fresh, working build with PatentSMP in the server list, the in-game Mods hub, client mods (fullbright, zoom, HUD editor) and resource packs. Open to LAN is not available in this build; use 1.8.8 for LAN.",
+        "description": "The replacement 1.12.2 with real mods: the same 33 mods as 1.8.8 (ruby blocks and tools, ores, armor, decor, wands, TNT, commands, game rules, vein miner, warps, kits, elevators...), Skyblock/OneBlock presets, Open to LAN (Invite), per-world mods and the in-game Mods hub.",
         "source": "1.12.2-fixed/index.html",
         "direct": "1.12.2-fixed/index.html",
-        "notice": "Downloads a ~45 MB game file the first time, then it is cached. Worlds are stored separately from the old 1.12.2: export worlds from the old version first (Backup).",
+        "notice": "Downloads an ~87 MB game file the first time, then it is cached. Mods load when the game starts, so a world with different mods restarts the game once.",
         "category": "minecraft",
         "gradient": "linear-gradient(135deg, #5b8a3c, #7a5a3a)",
         "host": "minecraft",

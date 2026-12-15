@@ -736,11 +736,13 @@
         var link = document.createElement("link");
         link.rel = "preconnect";
         link.href = origin;
-        link.crossOrigin = "anonymous";
         document.head.appendChild(link);
       }
     } catch (e) {}
-    try { fetch(url, { mode: "no-cors", priority: "low" }).catch(function () {}); } catch (e) {}
+    /* No early fetch of the game page itself: the frame asks for it a moment
+       later, before that fetch is done, so the browser downloaded it twice
+       at once (Minecraft is a single 16-21 MB file). The preconnect above
+       already saves the DNS + TLS round trips. */
   }
 
   /* If a framed game never loads at all, offer the new-tab route. */
@@ -883,9 +885,12 @@
       if (frame) backupProgress("interval");
     }, 20000);
     window.clearInterval(gameSaveTimer);
+    /* Minecraft's save is its worlds (tens of MB): reading, packing and
+       uploading that every 2 minutes stalls the game on a Chromebook and
+       eats school wifi. Every 5 minutes there; leaving the tab still saves. */
     gameSaveTimer = window.setInterval(function () {
       if (frame && !document.hidden) saveGameNow(false);
-    }, 120000);
+    }, game && game.category === "minecraft" ? 300000 : 120000);
   }
 
   /* ------------------------------------------------------------ save now */

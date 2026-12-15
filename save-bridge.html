@@ -311,7 +311,7 @@
     return indexedDB.databases().then(function (list) {
       var out = {};
       var used = 0;
-      var dropped = [];      // DBs skipped because the budget was already full
+      var dropped = [];      // DBs left out because they don't fit the budget
 
       var budget = only ? SCOPED_BUDGET : IDB_BUDGET;
       return (list || []).reduce(function (chain, info) {
@@ -321,70 +321,82 @@
           if (!pick) return;
           var ranges = pick && pick.prefixes ? prefixRanges(pick.prefixes) : null;
           if (ranges && !ranges.length) return;
-          if (used > budget) { dropped.push(info.name); return; }
+          if (used >= budget) { dropped.push(info.name); return; }
           return openDb(info.name).then(function (db) {
             var stores = Array.prototype.slice.call(db.objectStoreNames);
             if (!stores.length) { db.close(); return; }
 
+            /* Rows are read one at a time with a cursor and encoded as they
+               come, and the read stops the moment this database no longer
+               fits. Reading a whole store with getAll() first meant a big
+               Eaglercraft world (tens of MB) was loaded, base64'd and
+               stringified on the game's own thread every backup, only to be
+               dropped for being over budget: the game froze each time. */
             return new Promise(function (resolve) {
-              var tx = db.transaction(stores, "readonly");
-              var left = stores.length;
+              var tx;
+              try { tx = db.transaction(stores, "readonly"); }
+              catch (e) { db.close(); resolve(); return; }
               var dbOut = {};
+              var dbUsed = 0;
+              var over = false;
+              var finished = false;
 
-              stores.forEach(function (storeName) {
+              function done() {
+                if (finished) return;
+                finished = true;
+                try { db.close(); } catch (e) {}
+                var any = Object.keys(dbOut).length > 0;
+                if (over) dropped.push(info.name);
+                else if (any || !ranges) {
+                  if (any) { out[info.name] = dbOut; used += dbUsed; }
+                }
+                resolve();
+              }
+
+              function readStore(i) {
+                if (over || i >= stores.length) return;
+                var storeName = stores[i];
                 var store = tx.objectStore(storeName);
-                var pair = {};
-                if (ranges) {
-                  /* Only rows under this game's prefixes, one range at a time. */
-                  var ks = [], vs = [], r = 0;
-                  var next = function () {
-                    if (r >= ranges.length) { pair.keys = ks; pair.values = vs; finish(); return; }
-                    var range = ranges[r++];
-                    var kq = store.getAllKeys(range);
-                    kq.onsuccess = function () {
-                      var vq = store.getAll(range);
-                      vq.onsuccess = function () {
-                        ks = ks.concat(kq.result); vs = vs.concat(vq.result); next();
-                      };
-                      vq.onerror = function () { finish(); };
-                    };
-                    kq.onerror = function () { finish(); };
+                var rows = [];
+                var r = 0;
+                function nextRange() {
+                  if (over) return;
+                  var range = ranges ? ranges[r++] : undefined;
+                  if (ranges && range === undefined) { finishStore(); return; }
+                  var req;
+                  try { req = range ? store.openCursor(range) : store.openCursor(); }
+                  catch (e) { finishStore(); return; }
+                  req.onsuccess = function () {
+                    if (over) return;
+                    var c = req.result;
+                    if (!c) { if (ranges) nextRange(); else finishStore(); return; }
+                    var row;
+                    try { row = { k: encode(c.key), v: encode(c.value) }; }
+                    catch (e) { c.continue(); return; }
+                    dbUsed += JSON.stringify(row).length + 1;
+                    if (used + dbUsed > budget) {
+                      over = true;
+                      try { tx.abort(); } catch (e) {}
+                      done();
+                      return;
+                    }
+                    rows.push(row);
+                    c.continue();
                   };
-                  next();
-                  return;
+                  req.onerror = function () { if (ranges) nextRange(); else finishStore(); };
                 }
-                var keysReq = store.getAllKeys();
-                var valsReq = store.getAll();
-
-                keysReq.onsuccess = function () { pair.keys = keysReq.result; done(); };
-                valsReq.onsuccess = function () { pair.values = valsReq.result; done(); };
-                keysReq.onerror = valsReq.onerror = function () { finish(); };
-
-                function done() {
-                  if (!pair.keys || !pair.values) return;
-                  finish();
+                function finishStore() {
+                  if (rows.length || !ranges) dbOut[storeName] = rows;
+                  dbUsed += storeName.length + 8;
+                  readStore(i + 1);
                 }
-                function finish() {
-                  if (pair.recorded) return;
-                  pair.recorded = true;
-                  if (pair.keys && pair.values && (!ranges || pair.keys.length)) {
-                    dbOut[storeName] = pair.keys.map(function (k, i) {
-                      return { k: encode(k), v: encode(pair.values[i]) };
-                    });
-                  }
-                  if (--left === 0) {
-                    var text = JSON.stringify(dbOut);
-                    used += text.length;
-                    if (ranges && !Object.keys(dbOut).length) { /* nothing of this game's here */ }
-                    else if (used <= budget) out[info.name] = dbOut;
-                    else dropped.push(info.name);
-                    db.close();
-                    resolve();
-                  }
-                }
-              });
+                nextRange();
+              }
 
-              tx.onerror = function () { db.close(); resolve(); };
+              tx.oncomplete = done;
+              tx.onabort = done;
+              tx.onerror = function () {};
+              readStore(0);
             });
           }).catch(function () { /* locked or blocked — skip it */ });
         });

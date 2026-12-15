@@ -37,6 +37,7 @@
     dressLoading();
     warmUp();
     actions();
+    setupForce();
     if (window.ModMenu && $("a-aspect")) {
       mods = window.ModMenu.attach({
         frame: function () { return frame; },
@@ -175,8 +176,20 @@
   var didRestore = false;
   var mods = null;
   function restoreThenEmbed() {
+    if (forced) { forceLoad(false); return; }
     if (didRestore) { embed(); return; }
     didRestore = true;
+
+    /* Force load is switched on for this game on this device: wait for the
+       account, then skip the cloud restore entirely if it is still allowed. */
+    if (forceSticky() && !skipSticky) {
+      showLoading(true);
+      capped(window.Session.ready, 6000, null).then(function () {
+        if (forceAllowed()) forceLoad(false);
+        else { didRestore = false; skipSticky = true; restoreThenEmbed(); }
+      });
+      return;
+    }
 
     /* The signed-in account is only known once Session has asked the
        server, which is after this runs on a fresh page load. Checking
@@ -353,8 +366,161 @@
     }).catch(function () { return null; });
   }
 
+  /* ------------------------------------------------------- force load
+     Owner-only escape hatch for Eaglercraft 1.8.8 / 1.12.2 / 1.12.2 fixed.
+     The account's cloud backup is written into the game's storage before the
+     game starts; on a device that never had that data (a school Chromebook)
+     what lands there can leave the game stuck on the Mojang / Eaglercraft
+     logo forever. A forced load:
+       - skips the cloud restore (and the auto backup while it runs),
+       - starts with world mods off (?nomods),
+       - on play.<domain>, runs _mods/mc-repair.html on the game's origin:
+         removes IndexedDB databases with no tables, clears a stuck pending
+         mod/world hand-off, and moves the version's options aside (a copy is
+         kept) so the game starts with default settings and no resource packs.
+     It stays on for that game on this device until "Normal load". */
+  var FORCE_USERS = ["stealzers"];
+  var FORCE_GAMES = {
+    "eaglercraft-1-8-8":        { ns: "_eaglercraftX", mods: true },
+    "eaglercraft-1-12-2":       { ns: "_eaglercraft_1_12_2", mods: false },
+    "eaglercraft-1-12-2-fixed": { ns: "_eaglercraft_1_12_2_fixed", mods: true }
+  };
+  var forced = false;
+  var skipSticky = false;   // signed in as someone else: this device's force load isn't theirs
+
+  function forceAllowed() {
+    var u = window.Session && window.Session.user;
+    var name = u && String(u.username || "").toLowerCase();
+    return !!(game && FORCE_GAMES[game.id] && name && FORCE_USERS.indexOf(name) >= 0);
+  }
+  function forceKey() { return "ach:mc-force:" + (game ? game.id : ""); }
+  function forceSticky() {
+    if (!game || !FORCE_GAMES[game.id]) return false;
+    try { return window.localStorage.getItem(forceKey()) === "1"; } catch (e) { return false; }
+  }
+  function setForceSticky(on) {
+    try {
+      if (on) window.localStorage.setItem(forceKey(), "1");
+      else window.localStorage.removeItem(forceKey());
+    } catch (e) {}
+  }
+
+  /* Ask _mods/mc-repair.html, on the game's own origin, to fix its storage. */
+  function repairStorage(opts) {
+    var px = window.SITE.gameProxy;
+    var origin;
+    try { origin = new URL(hostOrigin()).origin; } catch (e) { origin = ""; }
+    var play = "";
+    try { play = px && px.active ? new URL(px.to).origin : ""; } catch (e) {}
+    if (!origin || !play || origin !== play) return Promise.resolve(null);
+
+    return new Promise(function (resolve) {
+      var fr = document.createElement("iframe");
+      fr.hidden = true;
+      fr.tabIndex = -1;
+      fr.title = "Minecraft repair";
+      fr.setAttribute("aria-hidden", "true");
+      var id = Date.now();
+      var done = false;
+      function finish(out) {
+        if (done) return;
+        done = true;
+        window.removeEventListener("message", onMsg);
+        window.clearTimeout(timer);
+        fr.remove();
+        resolve(out);
+      }
+      function onMsg(e) {
+        if (e.source !== fr.contentWindow || e.origin !== origin) return;
+        var m = e.data;
+        if (!m || m.channel !== "ach-mc-repair" || m.reply !== id) return;
+        finish(m.data || null);
+      }
+      var timer = window.setTimeout(function () { finish(null); }, 12000);
+      window.addEventListener("message", onMsg);
+      fr.addEventListener("load", function () {
+        try {
+          fr.contentWindow.postMessage({
+            channel: "ach-mc-repair", id: id,
+            ns: FORCE_GAMES[game.id].ns,
+            resetOptions: !!opts.resetOptions,
+            restoreOptions: !!opts.restoreOptions
+          }, origin);
+        } catch (e) { finish(null); }
+      });
+      fr.src = origin + "/_mods/mc-repair.html";
+      document.body.appendChild(fr);
+    });
+  }
+
+  function forceLoad(fresh) {
+    if (!forceAllowed()) return;
+    forced = true;
+    didRestore = true;
+    setForceSticky(true);
+    paintForce();
+    if (frame) { frame.remove(); frame = null; }
+    showLoading(true);
+    markSaved("force load: cleaning up…", "");
+    repairStorage({ resetOptions: fresh }).then(function (out) {
+      var bits = [];
+      if (out && out.emptyDbsRemoved && out.emptyDbsRemoved.length) bits.push("fixed " + out.emptyDbsRemoved.length + " broken save database" + (out.emptyDbsRemoved.length > 1 ? "s" : ""));
+      if (out && out.optionsMoved) bits.push("settings reset");
+      if (FORCE_GAMES[game.id].mods) bits.push("mods off");
+      bits.push("cloud save skipped");
+      markSaved("force load: " + bits.join(", "), "ok");
+      embed(!!since);
+    });
+  }
+
+  function normalLoad() {
+    forced = false;
+    didRestore = false;
+    setForceSticky(false);
+    paintForce();
+    if (frame) { frame.remove(); frame = null; }
+    markSaved("normal load", "");
+    repairStorage({ restoreOptions: true }).then(function () { restoreThenEmbed(); });
+  }
+
+  function paintForce() {
+    var b = $("a-force"), n = $("a-normal");
+    var ok = forceAllowed();
+    if (b) b.hidden = !ok;
+    if (n) n.hidden = !(ok && (forced || forceSticky()));
+  }
+
+  function setupForce() {
+    if (!game || !FORCE_GAMES[game.id]) return;
+    var play = $("a-play");
+    if (!play || $("a-force")) return;
+    var b = document.createElement("button");
+    b.className = "btn";
+    b.type = "button";
+    b.id = "a-force";
+    b.hidden = true;
+    b.textContent = "⚡ Force load";
+    b.title = "Stuck on the Mojang or Eaglercraft logo? Start without your cloud save, without mods and with default settings";
+    b.addEventListener("click", function () { forceLoad(true); });
+    var n = document.createElement("button");
+    n.className = "btn btn-flat";
+    n.type = "button";
+    n.id = "a-normal";
+    n.hidden = true;
+    n.textContent = "Normal load";
+    n.title = "Turn force load off: load your cloud save, mods and your old settings again";
+    n.addEventListener("click", normalLoad);
+    play.parentNode.insertBefore(n, play.nextSibling);
+    play.parentNode.insertBefore(b, play.nextSibling);
+    document.addEventListener("session:change", paintForce);
+    if (window.Session && window.Session.ready) window.Session.ready.then(paintForce);
+  }
+
   function embed(restart) {
     var url = game.sourceUrl || game.directUrl;
+    if (url && forced && FORCE_GAMES[game.id] && FORCE_GAMES[game.id].mods) {
+      url += (url.indexOf("?") < 0 ? "?" : "&") + "nomods";
+    }
     if (!url) { prompt("This entry has no playable URL on file."); return; }
     if (frame) frame.remove();
     frame = document.createElement("iframe");
@@ -632,7 +798,7 @@
   }
 
   function canBackup() {
-    return window.Store.settings().autoBackup &&
+    return !forced && window.Store.settings().autoBackup &&
            window.GameSaves && window.Session && window.Session.user &&
            game && hostOrigin() && !game.unavailable;
   }
@@ -800,6 +966,7 @@
 
   function saveGameNow(manual) {
     if (!game || game.unavailable) return Promise.resolve();
+    if (forced && !manual) return Promise.resolve();
     if (!window.Session || !window.Session.user) {
       if (manual) {
         markSaved("sign in to save to your account", "warn");

@@ -269,6 +269,13 @@
   function openDb(name, version) {
     return new Promise(function (resolve, reject) {
       var req = version ? indexedDB.open(name, version) : indexedDB.open(name);
+      /* Never create a database. Opening one that isn't on this device made
+         an empty one (version 1, no tables); the game's own open(name, 1)
+         then skips its upgrade, finds no tables and hangs (Eaglercraft sits
+         on its logo forever). Aborting the upgrade leaves nothing behind. */
+      req.onupgradeneeded = function (e) {
+        if (!version && e.oldVersion === 0) { try { req.transaction.abort(); } catch (x) {} }
+      };
       req.onsuccess = function () { resolve(req.result); };
       req.onerror = function () { reject(req.error); };
       req.onblocked = function () { reject(new Error("blocked")); };

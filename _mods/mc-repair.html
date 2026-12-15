@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Minecraft repair</title>
+<meta name="robots" content="noindex">
+<!-- Loaded by the player's "Force load" next to an Eaglercraft game served
+     from play.<domain>. Same origin as the game, so it can fix the game's own
+     storage before the game starts. It never deletes worlds: it only removes
+     IndexedDB databases that have no tables at all (a database like that makes
+     Eaglercraft hang on its logo), clears a stuck pending mod/world hand-off,
+     and, when asked, moves the version's options aside (keeps a copy) so the
+     game starts with default settings and no resource packs. -->
+</head>
+<body>
+<script>
+(function () {
+  "use strict";
+  var CHANNEL = "ach-mc-repair";
+  /* Any of the hub's own domains (main + mirrors), any subdomain. Keep in
+     step with SITE.domains in js/core/config.js and _mods/agent.html. */
+  var TRUSTED = /^https:\/\/([a-z0-9-]+\.)?(arcadecampushub\.online|arcadecampushub\.space|arcadecampushub\.fun|poppersarcade\.online|geniussis\.online|geniussis\.space|securlyfex\.online|securlyfex\.site|securly\.site|securlyflex\.site|securlyflex\.space|geminii\.site|arcadecampushubnew\.site|arcadecampushubnew\.online|stealzerslab\.fun)$/;
+  var NS = /^_eaglercraft[A-Za-z0-9_.]*$/;
+
+  function capped(p, ms, fallback) {
+    return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(fallback); }, ms); })]);
+  }
+
+  /* Open a database only if it already exists: never create one. */
+  function inspect(name) {
+    return new Promise(function (resolve) {
+      var req;
+      try { req = indexedDB.open(name); } catch (e) { resolve(null); return; }
+      req.onupgradeneeded = function (e) {
+        if (e.oldVersion === 0) { try { req.transaction.abort(); } catch (x) {} }
+      };
+      req.onsuccess = function () {
+        var db = req.result;
+        var stores = db.objectStoreNames.length;
+        db.close();
+        resolve({ name: name, stores: stores });
+      };
+      req.onerror = function () { resolve(null); };
+      req.onblocked = function () { resolve(null); };
+    });
+  }
+
+  function drop(name) {
+    return new Promise(function (resolve) {
+      var req;
+      try { req = indexedDB.deleteDatabase(name); } catch (e) { resolve(false); return; }
+      req.onsuccess = function () { resolve(true); };
+      req.onerror = function () { resolve(false); };
+      req.onblocked = function () { resolve(false); };
+    });
+  }
+
+  function fixEmptyDbs() {
+    if (!window.indexedDB || typeof indexedDB.databases !== "function") return Promise.resolve([]);
+    return indexedDB.databases().then(function (list) {
+      var removed = [];
+      return (list || []).reduce(function (chain, info) {
+        return chain.then(function () {
+          if (!info || !info.name) return;
+          return capped(inspect(info.name), 4000, null).then(function (r) {
+            if (r && r.stores === 0) {
+              return capped(drop(info.name), 4000, false).then(function (ok) { if (ok) removed.push(info.name); });
+            }
+          });
+        });
+      }, Promise.resolve()).then(function () { return removed; });
+    }).catch(function () { return []; });
+  }
+
+  function repair(m) {
+    var out = { emptyDbsRemoved: [], pendingCleared: false, optionsMoved: false };
+    try {
+      if (sessionStorage.getItem("achMods.pending") != null) {
+        sessionStorage.removeItem("achMods.pending");
+        out.pendingCleared = true;
+      }
+    } catch (e) {}
+    if (m.resetOptions && typeof m.ns === "string" && NS.test(m.ns)) {
+      try {
+        var key = m.ns + ".g";
+        var cur = localStorage.getItem(key);
+        if (cur != null) {
+          /* Keep the first copy: if this runs twice, the second would only save the defaults. */
+          if (localStorage.getItem(key + ".achSafe") == null) localStorage.setItem(key + ".achSafe", cur);
+          localStorage.removeItem(key);
+          out.optionsMoved = true;
+        }
+      } catch (e) {}
+    }
+    if (m.restoreOptions && typeof m.ns === "string" && NS.test(m.ns)) {
+      try {
+        var k = m.ns + ".g", saved = localStorage.getItem(k + ".achSafe");
+        if (saved != null) {
+          localStorage.setItem(k, saved);
+          localStorage.removeItem(k + ".achSafe");
+          out.optionsRestored = true;
+        }
+      } catch (e) {}
+    }
+    return fixEmptyDbs().then(function (removed) {
+      out.emptyDbsRemoved = removed;
+      return out;
+    });
+  }
+
+  window.addEventListener("message", function (e) {
+    if (e.source !== window.parent || !TRUSTED.test(e.origin)) return;
+    var m = e.data;
+    if (!m || m.channel !== CHANNEL || typeof m.id !== "number") return;
+    repair(m).then(function (out) {
+      e.source.postMessage({ channel: CHANNEL, reply: m.id, data: out }, e.origin);
+    }, function (err) {
+      e.source.postMessage({ channel: CHANNEL, reply: m.id, data: { error: String((err && err.message) || err) } }, e.origin);
+    });
+  });
+
+  if (window.parent !== window) {
+    window.parent.postMessage({ channel: CHANNEL, ready: true }, "*");
+  }
+})();
+</script>
+</body>
+</html>

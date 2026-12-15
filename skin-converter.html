@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="noir" data-lite="off">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; frame-src 'self' https: blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft skin converter — Arcade Campus Hub</title>
+  <meta name="description" content="Turn any picture or skin file into a working 64×64 Eaglercraft skin: fixes old 64×32 and HD skins, slim arms and see-through pixels, or makes a new skin from a photo. Live 3D preview, runs in your browser.">
+  <meta name="theme-color" content="#0c0d10">
+  <meta name="robots" content="index,follow">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://qopjzxrjkkljpumyirtb.supabase.co" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/core/access-gate.js"></script>
+  <script src="js/core/theme-boot.js"></script>
+  <script src="js/core/consent-gate.js"></script>
+  <style>
+    .sk-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1rem; align-items: start; }
+    @media (max-width: 900px) { .sk-layout { grid-template-columns: minmax(0, 1fr); } }
+    .sk-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; text-align: center;
+      min-height: 170px; padding: 1.2rem; border: 2px dashed var(--line-2); border-radius: var(--r); background: var(--paper); cursor: pointer;
+      transition: border-color 0.12s, background 0.12s; }
+    .sk-drop:hover, .sk-drop.is-over, .sk-drop:focus-within { border-color: var(--accent); background: var(--sel); }
+    .sk-drop strong { font-size: 1.05rem; }
+    .sk-drop .dim { font-size: 0.85rem; }
+    .sk-drop svg { color: var(--accent); }
+    .sk-status { margin: 0.8rem 0 0; min-height: 1.4em; }
+    .sk-status.is-bad { color: var(--bad); }
+    .sk-src { display: flex; gap: 0.8rem; align-items: center; margin-top: 0.8rem; }
+    .sk-src canvas { max-width: 140px; max-height: 140px; border: 1px solid var(--line); background: var(--paper); image-rendering: pixelated; }
+    .sk-src p { margin: 0; font-size: 0.85rem; }
+    .sk-group { margin: 1rem 0 0; padding: 0; border: 0; }
+    .sk-group legend, .sk-group > .label { display: block; margin-bottom: 0.45rem; padding: 0; }
+    .sk-seg { display: flex; flex-wrap: wrap; gap: 0; }
+    .sk-seg .btn { border-radius: 0; margin-left: -1px; white-space: normal; text-align: center; }
+    .sk-seg .btn:first-child { border-radius: var(--r) 0 0 var(--r); margin-left: 0; }
+    .sk-seg .btn:last-child { border-radius: 0 var(--r) var(--r) 0; }
+    .sk-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+    .sk-check { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }
+    .sk-range { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: 0.6rem; margin: 0.35rem 0; }
+    .sk-range input { width: 100%; accent-color: var(--accent); min-height: 32px; }
+    .sk-range label { font-size: 0.85rem; color: var(--ink-2); }
+    .sk-view { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.8rem; }
+    @media (max-width: 560px) { .sk-view { grid-template-columns: minmax(0, 1fr); } }
+    .sk-3d { position: relative; border: 1px solid var(--line); border-radius: var(--r);
+      background: radial-gradient(ellipse at 50% 35%, var(--surface-2), var(--paper)); }
+    .sk-3d canvas { display: block; width: 100%; height: 340px; touch-action: none; cursor: grab; border-radius: var(--r); }
+    .sk-3d canvas:active { cursor: grabbing; }
+    .sk-3d canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .sk-flat { border: 1px solid var(--line); border-radius: var(--r); padding: 0.5rem; background: var(--paper); }
+    .sk-flat canvas { display: block; width: 100%; max-width: 512px; aspect-ratio: 1; image-rendering: pixelated; margin: 0 auto; }
+    .sk-cap { margin: 0.35rem 0 0; font-size: 0.78rem; text-align: center; }
+    .sk-viewbar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0; }
+    .sk-notes { margin: 0.8rem 0 0; padding-left: 1.2rem; line-height: 1.5; font-size: 0.9rem; }
+    .sk-notes:empty { display: none; }
+    .sk-save { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: end; margin-top: 1rem; }
+    .sk-save label { display: block; font-size: 0.8rem; color: var(--ink-2); margin-bottom: 0.3rem; }
+    @media (max-width: 480px) { .sk-save { grid-template-columns: minmax(0, 1fr); } }
+    .sk-how { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .sk-how h3 { margin: 0 0 0.6rem; font-size: 1.05rem; }
+    .sk-how ol { margin: 0; padding-left: 1.2rem; line-height: 1.6; }
+    .sk-how .dim { margin: 0.6rem 0 0; font-size: 0.88rem; }
+    .sk-facts { margin: 0; padding-left: 1.2rem; line-height: 1.6; }
+    .sk-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div data-shell="chrome"></div>
+
+  <main class="main" id="main">
+
+    <header class="page-head">
+      <span class="label"><a href="minecraft.html">Minecraft!</a> / Skins</span>
+      <h1>Skin converter</h1>
+      <p>Drop in any skin or picture and get a skin file that Eaglercraft accepts: exactly 64×64, the right layout, no see-through holes. Old 64×32 and HD skins are fixed, slim arms are kept, and a photo or drawing becomes a brand-new skin. Nothing is uploaded; it all runs in your browser.</p>
+    </header>
+
+    <div class="sk-layout">
+      <section class="panel" aria-labelledby="sk-in-h">
+        <h2 id="sk-in-h" class="label" style="margin:0 0 .7rem">1. Pick a picture</h2>
+        <label class="sk-drop" id="sk-drop" for="sk-file">
+          <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5v2Zm7-16-5.5 5.5 1.4 1.4L11 7.8V16h2V7.8l3.1 3.1 1.4-1.4L12 4Z"/></svg>
+          <strong>Drop a picture here or choose a file</strong>
+          <span class="dim">PNG, JPG, WebP or GIF. A skin file, an HD skin, a photo or a drawing. You can also paste an image.</span>
+          <input class="sr-only" type="file" id="sk-file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/*">
+        </label>
+        <p class="sk-status dim" id="sk-status" role="status" aria-live="polite">No picture yet. Try one of yours, or <button class="btn btn-sm btn-flat" type="button" id="sk-sample">use a sample skin</button></p>
+
+        <div id="sk-controls" class="sk-hidden">
+          <div class="sk-src">
+            <canvas id="sk-src" width="140" height="140" aria-label="Your picture"></canvas>
+            <p id="sk-src-info" class="dim"></p>
+          </div>
+
+          <fieldset class="sk-group">
+            <legend class="label">What is it?</legend>
+            <div class="sk-seg" role="group" aria-label="What is it?">
+              <button class="btn" type="button" data-mode="skin" aria-pressed="false">A skin file</button>
+              <button class="btn" type="button" data-mode="picture" aria-pressed="false">A picture: make a skin from it</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="sk-group">
+            <legend class="label">Arms</legend>
+            <div class="sk-seg" role="group" aria-label="Arm width">
+              <button class="btn" type="button" data-model="classic" aria-pressed="false">Classic (Steve, 4 px)</button>
+              <button class="btn" type="button" data-model="slim" aria-pressed="false">Slim (Alex, 3 px)</button>
+            </div>
+            <p class="dim tiny" id="sk-model-note" style="margin:.4rem 0 0"></p>
+          </fieldset>
+
+          <div id="sk-pic" class="sk-group sk-hidden">
+            <span class="label">Make a skin from the picture</span>
+            <div class="sk-range"><label for="sk-zoom">Face size</label><input type="range" id="sk-zoom" min="15" max="100" value="60"></div>
+            <div class="sk-range"><label for="sk-fx">Face left / right</label><input type="range" id="sk-fx" min="0" max="100" value="50"></div>
+            <div class="sk-range"><label for="sk-fy">Face up / down</label><input type="range" id="sk-fy" min="0" max="100" value="40"></div>
+            <div class="sk-row">
+              <label class="sk-check"><span class="toggle"><input type="checkbox" id="sk-chest" checked><i></i></span>Picture on the chest</label>
+              <label class="sk-check"><span class="toggle"><input type="checkbox" id="sk-sleeves"><i></i></span>Long sleeves</label>
+            </div>
+            <p class="dim tiny" style="margin:.3rem 0 0">The box on your picture shows what becomes the face. Shirt, trousers and hair colours come from the picture.</p>
+          </div>
+
+          <div id="sk-skinopts" class="sk-group">
+            <span class="label">Clean-up</span>
+            <div class="sk-row">
+              <label class="sk-check"><span class="toggle"><input type="checkbox" id="sk-keepover" checked><i></i></span>Keep the outer layer (hat, jacket)</label>
+            </div>
+            <div class="sk-range"><label for="sk-fill">Fill holes with</label>
+              <select id="sk-fill"><option value="nearest">The nearest colour</option><option value="black">Black (like Minecraft)</option></select></div>
+            <div class="sk-range" id="sk-resample-row"><label for="sk-resample">HD shrink</label>
+              <select id="sk-resample"><option value="auto">Auto (keeps pixel art)</option><option value="nearest">Sharp (nearest pixel)</option><option value="average">Smooth (average)</option></select></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="sk-out-h">
+        <h2 id="sk-out-h" class="label" style="margin:0 0 .7rem">2. Check it</h2>
+        <div class="sk-view">
+          <div>
+            <div class="sk-3d"><canvas id="sk-3d" tabindex="0" role="img" aria-label="3D preview of the skin. Drag or use the arrow keys to turn it."></canvas></div>
+            <p class="sk-cap dim">Drag to turn. Arrow keys work too.</p>
+          </div>
+          <div>
+            <div class="sk-flat"><canvas id="sk-flat" width="512" height="512" role="img" aria-label="The 64 by 64 skin file at 8 times size"></canvas></div>
+            <p class="sk-cap dim">The skin file, 64×64 shown 8× bigger</p>
+          </div>
+        </div>
+        <div class="sk-viewbar" role="group" aria-label="Preview options">
+          <button class="btn btn-sm" type="button" id="sk-spin" aria-pressed="true">Spin</button>
+          <button class="btn btn-sm" type="button" id="sk-walk" aria-pressed="false">Walk</button>
+          <button class="btn btn-sm" type="button" id="sk-over" aria-pressed="true">Outer layer</button>
+          <button class="btn btn-sm" type="button" id="sk-front">Front</button>
+          <button class="btn btn-sm" type="button" id="sk-back">Back</button>
+        </div>
+        <ul class="sk-notes" id="sk-notes" aria-label="What was changed"></ul>
+
+        <h2 class="label" style="margin:1.2rem 0 0">3. Download</h2>
+        <div class="sk-save">
+          <div>
+            <label for="sk-name">File name (the game shows this as the skin's name)</label>
+            <input type="text" id="sk-name" value="my-skin" maxlength="40" autocomplete="off" spellcheck="false">
+          </div>
+          <button class="btn btn-cta" type="button" id="sk-dl" disabled>Download skin (.png)</button>
+        </div>
+        <p class="dim tiny" id="sk-dl-note" style="margin:.5rem 0 0">A plain 64×64 PNG. Choose <strong id="sk-dl-model">Steve</strong> when the game asks.</p>
+      </section>
+    </div>
+
+    <section class="block" aria-labelledby="sk-how-h">
+      <div class="block-head"><h2 id="sk-how-h">Put it on in the game</h2><span class="fill"></span></div>
+      <div class="sk-how">
+        <div class="panel">
+          <h3>Minecraft 1.8.8</h3>
+          <ol>
+            <li>Open <a href="play.html?id=eaglercraft-1-8-8">1.8.8</a>. On the main menu click <strong>Edit Profile</strong> (it also opens by itself the first time).</li>
+            <li>Under <strong>Player Skin</strong> click <strong>Add Skin</strong> and choose the file you downloaded.</li>
+            <li>The game asks <strong>Steve or Alex</strong>: click Steve for classic arms, Alex for slim arms.</li>
+            <li>Click <strong>Done</strong>. Your skin stays in the list for next time.</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>Minecraft 1.12.2 fixed</h3>
+          <ol>
+            <li>Open <a href="play.html?id=eaglercraft-1-12-2-fixed">1.12.2 fixed</a> and click <strong>Edit Profile</strong> on the main menu.</li>
+            <li>Click <strong>Add Skin</strong> and choose the file.</li>
+            <li>Pick <strong>Steve</strong> (classic) or <strong>Alex</strong> (slim).</li>
+            <li>Click <strong>Done</strong>.</li>
+          </ol>
+          <p class="dim">Skins are saved per version, so add it once in each game you play.</p>
+        </div>
+        <div class="panel" id="sk-how-152">
+          <h3>Minecraft 1.5.2</h3>
+          <ol>
+            <li>Open <a href="play.html?id=eaglercraft-1-5-2">1.5.2</a>. Press any key to start the sound, then click <strong>Edit Profile</strong> on the main menu (it also opens by itself the first time).</li>
+            <li>Click <strong>Add Skin</strong> and choose the file.</li>
+            <li>Pick <strong>Steve</strong> (classic) or <strong>Alex</strong> (slim).</li>
+            <li>Click <strong>Done</strong>.</li>
+          </ol>
+          <p class="dim">All three versions take slim (Alex) skins and only accept a 64×64 or 64×32 PNG, which is what you get here.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="sk-facts-h">
+      <div class="block-head"><h2 id="sk-facts-h">What it fixes</h2><span class="fill"></span></div>
+      <div class="panel">
+        <ul class="sk-facts">
+          <li><strong>Wrong size.</strong> Eaglercraft only takes 64×64 or 64×32 PNGs and refuses anything else. HD skins (128×128, 256×256 and up, or 128×64) are shrunk to 64×64 without blurring the pixel art.</li>
+          <li><strong>Old 64×32 skins.</strong> Changed to the 64×64 layout the same way Minecraft 1.8 does it: the left arm and leg are mirror copies of the right ones.</li>
+          <li><strong>Holes.</strong> The inner layer has to be solid. See-through or half see-through pixels there are filled, while the outer layer (hat, jacket, sleeves, trousers) keeps its see-through parts.</li>
+          <li><strong>Painted backgrounds.</strong> An old skin with a solid colour where the hat goes would draw a box round your head; that layer is removed, like Minecraft does.</li>
+          <li><strong>Slim arms.</strong> Detected for you. Switching between Classic and Slim re-draws the arms so they still line up.</li>
+          <li><strong>Clean file.</strong> A plain 8-bit RGBA PNG with no colour profile or other extras.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/core/config.js"></script>
+  <script src="data/games.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/features/catalog-overlay.js"></script>
+  <script src="js/features/catalog.js"></script>
+  <script src="js/features/art.js"></script>
+  <script src="js/core/ui.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/core/api-supabase.js"></script>
+  <script src="js/core/session.js"></script>
+  <script src="js/core/realtime.js"></script>
+  <script src="js/features/capture.js"></script>
+  <script src="js/features/social-ui.js"></script>
+  <script src="js/features/chat-core.js"></script>
+  <script src="js/features/chat-dock.js"></script>
+  <script src="js/features/call.js"></script>
+  <script src="js/features/game-saves.js"></script>
+  <script src="js/features/shell.js"></script>
+  <script src="js/features/motion-fx.js"></script>
+  <script src="js/features/context-menu.js"></script>
+  <script src="js/features/skin-convert.js"></script>
+  <script src="js/features/skin-preview3d.js"></script>
+  <script src="js/pages/page-skin-converter.js"></script>
+</body>
+</html>

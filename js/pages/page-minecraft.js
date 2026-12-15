@@ -16,3 +16,11 @@
     }
   });
 })();
+
+/* World Converter link: it must open on the same origin as the games (their saves live there). */
+(function () {
+  try {
+    var a = document.getElementById("mc-world-converter"), px = window.SITE && window.SITE.gameProxy;
+    if (a && px && px.enabled && px.to) a.href = String(px.to).replace(/\/$/, "") + "/Minecraft/tools/world-converter.html";
+  } catch (e) {}
+})();

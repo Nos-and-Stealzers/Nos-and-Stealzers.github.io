@@ -15,6 +15,15 @@
       ]
     },
     {
+      "source": "/Minecraft/1.12.2-fixed/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
       "source": "/Minecraft/26.1.2/(.*)",
       "headers": [
         {
@@ -24,7 +33,7 @@
       ]
     },
     {
-      "source": "/Minecraft/(1.8.8|26.1.2)/index.html",
+      "source": "/Minecraft/(1.8.8|1.12.2-fixed|26.1.2)/index.html",
       "headers": [
         {
           "key": "Cache-Control",

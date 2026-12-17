@@ -881,16 +881,15 @@
     if (!saveShown && !/loaded|checking/.test(shown)) markSaved("progress saves automatically", "");
     takeBaseline();
     window.clearInterval(backupTimer);
+    var heavy = game && game.category === "minecraft";
     backupTimer = window.setInterval(function () {
-      if (frame) backupProgress("interval");
+      if (frame && !heavy) backupProgress("interval");
     }, 20000);
     window.clearInterval(gameSaveTimer);
-    /* Minecraft's save is its worlds (tens of MB): reading, packing and
-       uploading that every 2 minutes stalls the game on a Chromebook and
-       eats school wifi. Every 5 minutes there; leaving the tab still saves. */
+    if (heavy) return;
     gameSaveTimer = window.setInterval(function () {
       if (frame && !document.hidden) saveGameNow(false);
-    }, game && game.category === "minecraft" ? 300000 : 120000);
+    }, 120000);
   }
 
   /* ------------------------------------------------------------ save now */

@@ -182,10 +182,10 @@
 
     /* Force load is switched on for this game on this device: wait for the
        account, then skip the cloud restore entirely if it is still allowed. */
-    if (forceSticky() && !skipSticky) {
+    if (forceStored() && !skipSticky) {
       showLoading(true);
       capped(window.Session.ready, 6000, null).then(function () {
-        if (forceAllowed()) forceLoad(false);
+        if (forceAllowed() && forceSticky()) forceLoad(false);
         else { didRestore = false; skipSticky = true; restoreThenEmbed(); }
       });
       return;
@@ -367,7 +367,7 @@
   }
 
   /* ------------------------------------------------------- force load
-     Owner-only escape hatch for Eaglercraft 1.8.8 / 1.12.2 / 1.12.2 fixed.
+     Escape hatch for Eaglercraft 1.8.8 / 1.12.2 / 1.12.2 fixed, for every player.
      The account's cloud backup is written into the game's storage before the
      game starts; on a device that never had that data (a school Chromebook)
      what lands there can leave the game stuck on the Mojang / Eaglercraft
@@ -379,7 +379,6 @@
          mod/world hand-off, and moves the version's options aside (a copy is
          kept) so the game starts with default settings and no resource packs.
      It stays on for that game on this device until "Normal load". */
-  var FORCE_USERS = ["stealzers"];
   var FORCE_GAMES = {
     "eaglercraft-1-8-8":        { ns: "_eaglercraftX", mods: true },
     "eaglercraft-1-12-2":       { ns: "_eaglercraft_1_12_2", mods: false },
@@ -388,19 +387,28 @@
   var forced = false;
   var skipSticky = false;   // signed in as someone else: this device's force load isn't theirs
 
-  function forceAllowed() {
+  function forceUser() {
     var u = window.Session && window.Session.user;
     var name = u && String(u.username || "").toLowerCase();
-    return !!(game && FORCE_GAMES[game.id] && name && FORCE_USERS.indexOf(name) >= 0);
+    return name || "guest";
+  }
+  function forceAllowed() {
+    return !!(game && FORCE_GAMES[game.id]);
   }
   function forceKey() { return "ach:mc-force:" + (game ? game.id : ""); }
+  function forceStored() {
+    if (!game || !FORCE_GAMES[game.id]) return null;
+    try { return window.localStorage.getItem(forceKey()); } catch (e) { return null; }
+  }
   function forceSticky() {
-    if (!game || !FORCE_GAMES[game.id]) return false;
-    try { return window.localStorage.getItem(forceKey()) === "1"; } catch (e) { return false; }
+    var stored = forceStored();
+    if (!stored) return false;
+    if (stored === "1") return forceUser() === "stealzers";
+    return stored === forceUser();
   }
   function setForceSticky(on) {
     try {
-      if (on) window.localStorage.setItem(forceKey(), "1");
+      if (on) window.localStorage.setItem(forceKey(), forceUser());
       else window.localStorage.removeItem(forceKey());
     } catch (e) {}
   }

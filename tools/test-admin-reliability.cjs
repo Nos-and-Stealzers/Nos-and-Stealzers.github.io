@@ -19,17 +19,20 @@ async function boot(search=false) {
  w.SITE={categories:{},gameHosts:{}};w.Catalog={all:[],categories:[],byId:()=>null};w.Store={settings:()=>({})};
  w.API={adminOverview:()=>Promise.resolve({users:{},social:{},topGames:[]}),adminAudit:()=>Promise.resolve({entries:[]}),currentAnnouncement:()=>Promise.resolve(null),siteFlags:()=>Promise.resolve({}),adminListNotes:()=>Promise.resolve([]),adminUsers:()=>Promise.resolve({users:[user('alpha'),user('beta')]})};
  w.confirm=()=>true;
- let source=fs.readFileSync(path.join(root,'js/pages/page-admin'+(search?'-search':'')+'.js'),'utf8');
- if(!search) source=source.replace('      var initialTab =','      window.testAdmin={users:loadUsers,show:show,overview:loadOverview};\n      var initialTab =');
- w.eval(source);await tick();await tick();return {dom,w,d,t:w.testAdmin};
+ if(search) w.eval(fs.readFileSync(path.join(root,'js/pages/page-admin-search.js'),'utf8'));
+ else for (const src of Array.from(d.querySelectorAll('script[src^="js/pages/admin/"]')).map(n=>n.getAttribute('src'))) w.eval(fs.readFileSync(path.join(root,src),'utf8'));
+ await new Promise(r=>setTimeout(r,20));await tick();
+ const app=w.AdminConsole&&w.AdminConsole.app;
+ return {dom,w,d,t:app&&{users:()=>app.load('users'),show:app.show,overview:()=>app.load('overview')}};
 }
 (async()=>{
  const {dom,w,d,t}=await boot();await t.show('users');
  const row=d.querySelector('[data-user-id="alpha"]');
- const linkEvent=new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true});row.querySelector('a').dispatchEvent(linkEvent);
+ const linkEvent=new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true});row.parentElement.querySelector('a').dispatchEvent(linkEvent);
  assert.equal(linkEvent.defaultPrevented,false,'profile Enter must not become a row selection');
  assert(!d.querySelector('#user-detail strong'));
- row.dispatchEvent(new w.KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}));
+ /* A native button: Enter and Space activate it in the browser (covered by test-admin-ui.py). */
+ assert.equal(row.tagName,'BUTTON');assert(!row.querySelector('a'),'no link nested in the row button');row.click();
  assert.equal(row.getAttribute('aria-pressed'),'true');assert.equal(d.activeElement.id,'user-detail');
  d.querySelector('[data-section="notes"]').open=true;d.querySelector('[aria-label="New staff note"]').value='unsent note';
  const pw=d.querySelector('[aria-label="New account password"]');pw.value='DraftPassword123!';

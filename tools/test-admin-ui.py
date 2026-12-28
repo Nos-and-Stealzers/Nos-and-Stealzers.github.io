@@ -22,24 +22,28 @@ async def main(out):
         await context.route('**/*',route)
         await context.add_init_script("if (location.origin === 'https://www.arcadecampushub.online') localStorage.setItem('ach:consent',JSON.stringify({version:'2026-09-10',at:new Date().toISOString()}));")
         page=await context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+        async def go(name):
+            menu=page.locator('#ac-menu')
+            if await menu.is_visible(): await menu.click()
+            await page.locator(f'#tabs [data-tab="{name}"]').click()
         try:
             await page.goto(HUB+'/admin.html?testRole=owner#users')
             await page.locator('[data-user-id="fixture-0"]').wait_for()
             for width in [1440,768,390]:
                 await page.set_viewport_size({'width':width,'height':1000})
                 for name in ['users','overview','live','logins','playlists','audit','reports','support','feedback','help','games','workbench']:
-                    await page.locator(f'#tabs [data-tab="{name}"]').click()
+                    await go(name)
                     await page.wait_for_timeout(80)
                     assert await page.locator(f'[data-panel="{name}"]').is_visible(),name
                     assert not await page.evaluate('document.documentElement.scrollWidth > innerWidth'),(width,name)
-                    if name in ['live','logins','playlists','audit'] and width<1180:
+                    if name in ['live','logins','playlists','audit'] and width<=1100:
                         host={'live':'live-rows','logins':'login-rows','playlists':'pl-rows','audit':'audit-rows'}[name]
-                        assert await page.locator(f'#{host} .row').count()>0
-                        for cell in await page.locator(f'#{host} .row').first.locator(':scope > *').all():
+                        assert await page.locator(f'#{host} tbody tr').count()>0
+                        for cell in await page.locator(f'#{host} tbody tr').first.locator('td').all():
                             assert await cell.is_visible(),(name,await cell.text_content())
                         assert await page.locator(f'#{host} [data-label]').count()>0
                         if width==390: await page.screenshot(path=str(out/f'admin-{name}-390.png'),full_page=True)
-                await page.locator('#tabs [data-tab="users"]').click()
+                await go('users')
                 row=page.locator('[data-user-id="fixture-0"]');await row.focus();await page.keyboard.press('Space')
                 assert await row.get_attribute('aria-pressed')=='true'
                 assert await page.evaluate("document.activeElement.id === 'user-detail'")
@@ -47,7 +51,7 @@ async def main(out):
                 await page.get_by_label('New staff note',exact=True).fill('Draft survives refresh')
                 await page.evaluate("window.__fixtureUsers.find(u=>u.id==='fixture-0').displayName='Refreshed student'")
                 await page.locator('#refresh').click();await page.wait_for_timeout(100)
-                assert 'Refreshed student' in await page.locator('#user-detail strong').text_content()
+                assert 'Refreshed student' in await page.locator('#user-detail h2 strong').text_content()
                 assert await page.get_by_label('New staff note',exact=True).input_value()=='Draft survives refresh'
                 await page.screenshot(path=str(out/f'admin-detail-{width}.png'),full_page=True)
                 await page.locator('#user-filter').select_option('suspended')
@@ -77,6 +81,8 @@ async def main(out):
             await page.goto(HUB+'/admin.html?testRole=mod#games')
             await page.locator('#console').wait_for(state='visible')
             assert await page.locator('[data-panel="overview"]').is_visible()
+            if await page.locator('#ac-menu').is_visible(): await page.locator('#ac-menu').click()
+            assert await page.locator('#tabs [data-tab="users"]').is_visible()
             assert not await page.locator('#tabs [data-tab="games"]').is_visible()
             await page.goto(HUB+'/admin-search.html?testRole=mod')
             await page.locator('#denied').wait_for(state='visible')

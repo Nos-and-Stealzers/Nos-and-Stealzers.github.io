@@ -2,7 +2,7 @@
 <html lang="en" data-skin="noir" data-lite="off">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; frame-src 'self' https: blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; frame-src 'self' https: blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin — Arcade Campus Hub</title>
   <meta name="description" content="Moderation console: users, roles, reports and the audit trail.">
@@ -12,7 +12,6 @@
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
-  <link rel="stylesheet" href="css/admin-command.css">
   <script src="js/core/access-gate.js"></script>
   <script src="js/core/theme-boot.js"></script>
   <script src="js/core/consent-gate.js"></script>
@@ -32,558 +31,247 @@
       </div>
     </div>
 
-    <div id="console" class="admin-shell" hidden>
+    <div id="console" class="ac" hidden>
 
-      <nav class="admin-nav" id="tabs" aria-label="Admin sections">
-        <div class="admin-nav-brand"><span class="admin-brand-mark" aria-hidden="true">AC</span><div><strong>Arcade Campus</strong><span>Staff console</span></div></div>
-        <span class="admin-nav-label">Monitor</span>
-        <button class="admin-nav-link on" type="button" data-tab="overview" aria-current="page" data-icon="grid"><span class="lbl">Overview</span></button>
-        <button class="admin-nav-link" type="button" data-tab="live" data-icon="pulse"><span class="lbl">Live</span></button>
-        <button class="admin-nav-link" type="button" data-tab="audit" data-icon="list"><span class="lbl">Audit log</span></button>
-        <span class="admin-nav-label">Inbox</span>
-        <button class="admin-nav-link" type="button" data-tab="reports" data-icon="flag"><span class="lbl">Reports</span></button>
-        <button class="admin-nav-link" type="button" data-tab="support" data-icon="chat"><span class="lbl">Support</span></button>
-        <button class="admin-nav-link" type="button" data-tab="feedback" data-icon="star"><span class="lbl">Feedback</span></button>
-        <span class="admin-nav-label">People</span>
-        <button class="admin-nav-link" type="button" data-tab="users" data-icon="group"><span class="lbl">Users</span></button>
-        <button class="admin-nav-link" type="button" data-tab="logins" data-icon="key" data-owner-or-admin hidden><span class="lbl">Sign-ins</span></button>
-        <span class="admin-nav-label">Content</span>
-        <button class="admin-nav-link" type="button" data-tab="playlists" data-icon="video"><span class="lbl">Playlists</span></button>
-        <button class="admin-nav-link" type="button" data-tab="games" data-icon="gamepad" data-dev hidden><span class="lbl">Games</span></button>
-        <button class="admin-nav-link" type="button" data-tab="gamedata" data-icon="database"><span class="lbl">Game data</span></button>
-        <button class="admin-nav-link" type="button" data-tab="workbench" data-icon="code" data-dev hidden><span class="lbl">Workbench</span></button>
-        <span class="admin-nav-label">More</span>
-        <a class="admin-nav-link" href="admin-search.html" data-icon="search" data-owner-or-admin hidden><span class="lbl">Tools</span></a>
-        <button class="admin-nav-link" type="button" data-tab="help" data-icon="info"><span class="lbl">Help</span></button>
-        <div class="admin-nav-foot">
-          <button class="btn btn-sm btn-flat" type="button" id="refresh">Refresh data</button>
-          <div class="admin-design" id="admin-design" role="group" aria-label="Console design">
-            <span class="admin-design-label">Design</span>
-            <button class="admin-design-opt" type="button" data-design="classic" aria-pressed="true">Classic</button>
-            <button class="admin-design-opt" type="button" data-design="command" aria-pressed="false">Command</button>
-          </div>
+      <nav class="ac-nav" aria-label="Admin sections">
+        <button class="ac-menu" type="button" id="ac-menu" aria-expanded="false" aria-controls="tabs">
+          <span class="ac-menu-ico" data-icon="list"></span>
+          <span>Sections</span>
+          <span class="ac-badge" id="ac-menu-badge" hidden></span>
+        </button>
+        <div class="ac-links" id="tabs">
+          <span class="ac-group">Monitor</span>
+          <button class="ac-link" type="button" data-tab="overview" data-icon="grid" aria-current="page"><span class="lbl">Overview</span></button>
+          <button class="ac-link" type="button" data-tab="live" data-icon="pulse"><span class="lbl">Live</span></button>
+          <button class="ac-link" type="button" data-tab="audit" data-icon="list"><span class="lbl">Audit log</span></button>
+          <span class="ac-group">Inbox</span>
+          <button class="ac-link" type="button" data-tab="reports" data-icon="flag"><span class="lbl">Reports</span></button>
+          <button class="ac-link" type="button" data-tab="support" data-icon="chat"><span class="lbl">Support</span></button>
+          <button class="ac-link" type="button" data-tab="feedback" data-icon="star"><span class="lbl">Feedback</span></button>
+          <span class="ac-group">People</span>
+          <button class="ac-link" type="button" data-tab="users" data-icon="group"><span class="lbl">Users</span></button>
+          <button class="ac-link" type="button" data-tab="logins" data-icon="key" data-owner-or-admin hidden><span class="lbl">Sign-ins</span></button>
+          <span class="ac-group">Content</span>
+          <button class="ac-link" type="button" data-tab="playlists" data-icon="video"><span class="lbl">Playlists</span></button>
+          <button class="ac-link" type="button" data-tab="games" data-icon="gamepad" data-dev hidden><span class="lbl">Games</span></button>
+          <button class="ac-link" type="button" data-tab="gamedata" data-icon="database"><span class="lbl">Game data</span></button>
+          <button class="ac-link" type="button" data-tab="workbench" data-icon="code" data-dev hidden><span class="lbl">Workbench</span></button>
+          <span class="ac-group">More</span>
+          <a class="ac-link" href="admin-search.html" data-icon="search" data-owner-or-admin hidden><span class="lbl">Web search</span></a>
+          <button class="ac-link" type="button" data-tab="help" data-icon="info"><span class="lbl">Help</span></button>
+          <div class="ac-you" id="admin-you"></div>
         </div>
       </nav>
 
-      <div class="admin-main">
+      <div class="ac-main">
 
-      <header class="admin-topbar">
-        <div class="admin-heading">
-          <p class="admin-eyebrow">Arcade Campus Hub · Staff console</p>
-          <div class="admin-title">
+        <header class="ac-head">
+          <div class="ac-head-text">
             <h1 id="admin-section-title">Overview</h1>
-            <span class="admin-you" id="admin-you"></span>
+            <p id="admin-section-description"></p>
           </div>
-          <p id="admin-section-description" class="admin-description">Review the queues, check site activity, and keep the arcade running.</p>
-        </div>
-        <div class="admin-stats">
-          <span class="admin-stat"><b id="r-online">0</b> online</span>
-          <span class="admin-stat is-warn"><b id="r-reports">0</b> open reports</span>
-          <span class="admin-stat" hidden>you are <b id="r-role">—</b></span>
-        </div>
-        <div class="admin-load-line">
-          <span id="admin-load-status" role="status" aria-live="polite">Loading console data…</span>
+          <button class="btn btn-sm" type="button" id="refresh" data-icon="retry">Refresh</button>
+          <div class="ac-status">
+            <span><b id="r-online">–</b> online</span>
+            <span><b id="r-reports">–</b> open reports</span>
+            <span>Your rank: <b id="r-role">–</b></span>
+            <span id="admin-load-status" role="status" aria-live="polite"></span>
+          </div>
           <p id="admin-load-error" role="alert" hidden></p>
-        </div>
-      </header>
+        </header>
 
-      <!-- overview -->
-      <section class="tab-panel" data-panel="overview">
-        <div class="admin-panel-intro"><h2>Staff queue</h2><p>Start with the items that need attention. Select a queue to review it.</p></div>
-
-        <div class="block-head"><h2>Waiting on staff</h2><span class="fill"></span></div>
-        <div class="metrics queue-metrics" style="margin-bottom:1.4rem">
-          <button class="metric" type="button" data-goto="reports">
-            <b id="q-reports">0</b><span>Open reports</span><small>Review reports <span aria-hidden="true">→</span></small></button>
-          <button class="metric" type="button" data-goto="support">
-            <b id="q-support">0</b><span>Open tickets</span><small>Reply to tickets <span aria-hidden="true">→</span></small></button>
-          <button class="metric" type="button" data-goto="feedback">
-            <b id="q-feedback">0</b><span>New feedback</span><small>Triage feedback <span aria-hidden="true">→</span></small></button>
-          <button class="metric" type="button" data-goto="live">
-            <b id="q-calls">0</b><span>Calls in progress</span><small>View live activity <span aria-hidden="true">→</span></small></button>
-        </div>
-
-        <div class="block-head"><h2>The site</h2><span class="fill"></span></div>
-        <div class="metrics" style="margin-bottom:1.4rem">
-          <div class="metric"><b id="k-users">0</b><span>Accounts</span></div>
-          <div class="metric"><b id="k-online">0</b><span>Online now</span></div>
-          <div class="metric"><b id="k-new">0</b><span>New this week</span></div>
-          <div class="metric"><b id="k-suspended">0</b><span>Suspended</span></div>
-          <div class="metric"><b id="k-staff">0</b><span>Staff accounts</span></div>
-          <div class="metric"><b id="k-friends">0</b><span>Friendships</span></div>
-          <div class="metric"><b id="k-messages">0</b><span>Messages</span></div>
-          <div class="metric"><b id="k-today">0</b><span>Messages today</span></div>
-        </div>
-
-        <div class="block-head" data-owner-or-admin hidden><h2>Site announcement</h2><span class="fill"></span></div>
-        <div class="panel admin-ann" data-owner-or-admin hidden style="margin-bottom:1.4rem">
-          <p class="tiny dimmer" style="margin:0 0 0.6rem">
-            Shows as a card at the top of every signed-in user's page until it ends or is
-            cleared. Posting a new one replaces whatever is live.
-          </p>
-          <div class="rows" id="ann-current" style="border:0;margin-bottom:0.6rem"></div>
-          <div class="field" style="margin-bottom:0.5rem">
-            <label for="ann-title">Title <span class="dimmer">(optional)</span></label>
-            <input id="ann-title" maxlength="120" style="width:100%"
-              placeholder="e.g. Server event tonight">
+        <section class="tab-panel" data-panel="overview" data-desc="Queues waiting on staff, site activity and site-wide controls.">
+          <div class="ac-cols">
+          <section class="ac-block">
+            <div class="ac-block-head"><h2>Waiting on staff</h2></div>
+            <ul class="ac-queue">
+              <li><button type="button" class="ac-queue-row" data-goto="reports"><span class="ac-queue-ico" data-icon="flag"></span><span class="ac-queue-name">Open reports</span><b id="q-reports">–</b><span class="ac-queue-go">Review</span></button></li>
+              <li><button type="button" class="ac-queue-row" data-goto="support"><span class="ac-queue-ico" data-icon="chat"></span><span class="ac-queue-name">Tickets waiting on staff</span><b id="q-support">–</b><span class="ac-queue-go">Reply</span></button></li>
+              <li><button type="button" class="ac-queue-row" data-goto="feedback"><span class="ac-queue-ico" data-icon="star"></span><span class="ac-queue-name">New feedback</span><b id="q-feedback">–</b><span class="ac-queue-go">Triage</span></button></li>
+              <li><button type="button" class="ac-queue-row" data-goto="live"><span class="ac-queue-ico" data-icon="pulse"></span><span class="ac-queue-name">Calls in progress</span><b id="q-calls">–</b><span class="ac-queue-go">View live</span></button></li>
+            </ul>
+          </section>
+          <section class="ac-block">
+            <div class="ac-block-head"><h2>The site</h2></div>
+            <dl class="ac-facts">
+              <div><dt>Accounts</dt><dd id="k-users">–</dd></div>
+              <div><dt>Online now</dt><dd id="k-online">–</dd></div>
+              <div><dt>New this week</dt><dd id="k-new">–</dd></div>
+              <div><dt>Suspended</dt><dd id="k-suspended">–</dd></div>
+              <div><dt>Staff accounts</dt><dd id="k-staff">–</dd></div>
+              <div><dt>Friendships</dt><dd id="k-friends">–</dd></div>
+              <div><dt>Messages</dt><dd id="k-messages">–</dd></div>
+              <div><dt>Messages today</dt><dd id="k-today">–</dd></div>
+            </dl>
+          </section>
           </div>
-          <div class="field" style="margin-bottom:0.5rem">
-            <label for="ann-body">Message</label>
-            <textarea id="ann-body" rows="3" maxlength="1000"
-              placeholder="e.g. PatentSMP drop party at 7pm CT — be there."></textarea>
-          </div>
-          <div class="field" style="margin-bottom:0.5rem">
-            <label for="ann-variant">Style</label>
-            <select id="ann-variant">
-              <option value="info">Info</option>
-              <option value="event">Event</option>
-              <option value="maintenance">Maintenance</option>
-              <option value="win">Win</option>
-            </select>
-          </div>
-          <div class="field" style="margin-bottom:0.5rem">
-            <label for="ann-link-url">Link <span class="dimmer">(optional button)</span></label>
-            <input id="ann-link-url" maxlength="400" style="width:100%" inputmode="url"
-              placeholder="https://…">
-            <input id="ann-link-label" maxlength="40" style="width:100%;margin-top:0.35rem"
-              placeholder="Button text, e.g. Join the event (defaults to Open)">
-          </div>
-          <div class="btn-row admin-ann-row">
-            <span>
-              <label class="tiny dimmer" for="ann-start" style="display:block">Starts (blank = now)</label>
-              <input type="datetime-local" id="ann-start" aria-label="Starts at">
-            </span>
-            <span>
-              <label class="tiny dimmer" for="ann-end" style="display:block">Shows for</label>
-              <select id="ann-end" aria-label="How long it shows">
-                <option value="">No expiry</option>
-                <option value="1">1 hour</option>
-                <option value="6">6 hours</option>
-                <option value="12">12 hours</option>
-                <option value="24">1 day</option>
-                <option value="72">3 days</option>
-                <option value="168">1 week</option>
-              </select>
-            </span>
-            <button class="btn btn-sm btn-cta" type="button" id="ann-post">Post</button>
-            <button class="btn btn-sm btn-flat" type="button" id="ann-clear">Clear live banner</button>
-          </div>
-        </div>
-
-        <div class="block-head" data-dev hidden><h2>Site switches</h2><span class="fill"></span><span class="tiny dimmer">devs and owner</span></div>
-        <div class="panel admin-flags" data-dev hidden style="margin-bottom:1.4rem">
-          <div class="rows" id="flag-rows" style="border:0"></div>
-        </div>
-
-        <div class="two-col">
-          <div class="block" style="margin:0">
-            <div class="block-head"><h2>Most played, everyone</h2><span class="fill"></span></div>
-            <div class="panel"><div class="meters" id="top-games"></div></div>
-          </div>
-          <div class="block" style="margin:0">
-            <div class="block-head"><h2>Recent activity</h2><span class="fill"></span>
-              <button class="btn btn-sm btn-flat" type="button" data-goto="audit">All →</button></div>
-            <div class="panel panel-flush"><div class="rows" id="recent-audit" style="border:0"></div></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- live -->
-      <section class="tab-panel" data-panel="live" hidden>
-        <div class="admin-panel-intro"><h2>Live activity</h2><p>See current presence and active games. Presence may take a minute to update.</p></div>
-        <div class="metrics" style="margin-bottom:1rem">
-          <div class="metric"><b id="live-online">0</b><span>Signed in</span></div>
-          <div class="metric"><b id="live-playing">0</b><span>In a game</span></div>
-        </div>
-        <div class="panel" style="margin-bottom:1rem">
-          <p class="tiny dimmer" style="margin:0">
-            Who is signed in right now and what they have open. Presence is
-            reported by the player page, so it lags by up to a minute and stops
-            when someone closes the tab. It knows the game, not the person —
-            this is not a location log.
-          </p>
-        </div>
-        <div class="rows" id="live-rows"></div>
-      </section>
-
-      <!-- users -->
-      <section class="tab-panel" data-panel="users" hidden>
-        <div class="admin-panel-intro"><h2>Account directory</h2><p>Find an account, then select it to review details and permitted actions.</p></div>
-        <div class="panel" style="margin-bottom:1rem">
-          <div class="toolbar" style="position:static;margin:0;border:0;padding:0;background:none">
-            <div class="search">
-              <label for="user-q" class="sr-only">Search accounts</label>
-              <input type="search" id="user-q" placeholder="Search by name or handle…"
-                     autocomplete="off">
+          <section class="ac-block" data-owner-or-admin hidden>
+            <div class="ac-block-head"><h2>Site announcement</h2></div>
+            <p class="ac-hint">Shows at the top of every signed-in page until it ends or is cleared. Posting a new one replaces the live one.</p>
+            <div id="ann-current"></div>
+            <div class="ac-form">
+              <div class="field"><label for="ann-title">Title (optional)</label><input id="ann-title" maxlength="120" placeholder="Server event tonight"></div>
+              <div class="field"><label for="ann-variant">Style</label><select id="ann-variant"><option value="info">Info</option><option value="event">Event</option><option value="maintenance">Maintenance</option><option value="win">Win</option></select></div>
+              <div class="field wide"><label for="ann-body">Message</label><textarea id="ann-body" rows="3" maxlength="1000" placeholder="PatentSMP drop party at 7pm CT"></textarea></div>
+              <div class="field"><label for="ann-link-url">Link (optional)</label><input id="ann-link-url" maxlength="400" inputmode="url" placeholder="https://…"></div>
+              <div class="field"><label for="ann-link-label">Button text</label><input id="ann-link-label" maxlength="40" placeholder="Open"></div>
+              <div class="field"><label for="ann-start">Starts (blank means now)</label><input type="datetime-local" id="ann-start"></div>
+              <div class="field"><label for="ann-end">Shows for</label><select id="ann-end"><option value="">No expiry</option><option value="1">1 hour</option><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">1 day</option><option value="72">3 days</option><option value="168">1 week</option></select></div>
+              <div class="btn-row wide"><button class="btn btn-sm btn-cta" type="button" id="ann-post">Post announcement</button><button class="btn btn-sm is-danger" type="button" id="ann-clear">Clear live banner</button></div>
             </div>
-            <label for="user-filter" class="label">Show</label>
-            <select id="user-filter" style="width:auto">
-              <option value="all">Everyone</option>
-              <option value="online">Online now</option>
-              <option value="staff">Staff</option>
-              <option value="suspended">Suspended</option>
-              <option value="reported">Reported</option>
-              <option value="never">Never signed in</option>
-            </select>
-            <label for="user-sort" class="label">Order</label>
-            <select id="user-sort" style="width:auto">
-              <option value="new">Newest first</option>
-              <option value="old">Oldest first</option>
-              <option value="seen">Last seen</option>
-              <option value="name">Name A–Z</option>
-            </select>
-            <span class="fill"></span>
-            <span class="tiny dimmer" id="user-count">—</span>
-            <button class="btn btn-sm btn-cta" type="button" id="user-new" data-owner-or-admin hidden>＋ Create account</button>
+          </section>
+          <section class="ac-block" data-dev hidden>
+            <div class="ac-block-head"><h2>Site switches</h2><span class="ac-hint">Devs and owner</span></div>
+            <div id="flag-rows"></div>
+          </section>
+          <div class="ac-cols">
+          <section class="ac-block">
+            <div class="ac-block-head"><h2>Most played, everyone</h2></div>
+            <div class="meters" id="top-games"></div>
+          </section>
+          <section class="ac-block">
+            <div class="ac-block-head"><h2>Recent activity</h2><button class="btn btn-sm btn-flat" type="button" data-goto="audit">Full audit log</button></div>
+            <div id="recent-audit"></div>
+          </section>
           </div>
-          <p class="tiny dimmer" style="margin:0.8rem 0 0">
-            You can act only on accounts below your own rank, and you can never
-            grant your own rank. The server applies the same rule, so a hidden
-            button here is a convenience rather than the control.
-          </p>
-        </div>
-        <form class="panel cat-form" id="user-create" hidden style="margin-bottom:1rem" autocomplete="off">
-          <div class="field wide">
-            <strong>Create an account</strong>
-            <p class="tiny dimmer" style="margin:0.3rem 0 0">
-              Makes a ready-to-use account and skips email verification. Leave the
-              email blank and they sign in with the username. Works even while
-              sign-ups are closed. You can only give a rank below your own.
-            </p>
+        </section>
+
+        <section class="tab-panel" data-panel="live" data-desc="Who is signed in and what they have open. Presence can lag by up to a minute." hidden>
+          <p class="ac-summary"><b id="live-online">–</b> signed in, <b id="live-playing">–</b> in a game. This knows the game, not where the person is.</p>
+          <div id="live-rows"></div>
+        </section>
+
+        <section class="tab-panel" data-panel="users" data-desc="Find an account, then select it to see details and the actions you are allowed." hidden>
+          <div class="ac-tools">
+            <div class="ac-search"><label for="user-q" class="sr-only">Search accounts</label><input type="search" id="user-q" placeholder="Search by name or handle" autocomplete="off"></div>
+            <label class="ac-pick"><span>Show</span><select id="user-filter"><option value="all">Everyone</option><option value="online">Online now</option><option value="staff">Staff</option><option value="suspended">Suspended</option><option value="reported">Reported</option><option value="never">Never signed in</option></select></label>
+            <label class="ac-pick"><span>Order</span><select id="user-sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="seen">Last seen</option><option value="name">Name A to Z</option></select></label>
+            <span class="ac-hint" id="user-count"></span>
+            <button class="btn btn-sm btn-cta" type="button" id="user-new" aria-expanded="false" aria-controls="user-create" data-owner-or-admin hidden>Create account</button>
           </div>
-          <div class="field">
-            <label for="uc-username">Username</label>
-            <input type="text" id="uc-username" maxlength="20" required
-                   pattern="[A-Za-z][A-Za-z0-9_]{2,19}" placeholder="letters, numbers, _"
-                   autocomplete="off" spellcheck="false">
-          </div>
-          <div class="field">
-            <label for="uc-display">Display name <span class="dimmer">(optional)</span></label>
-            <input type="text" id="uc-display" maxlength="32" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="uc-email">Email <span class="dimmer">(optional)</span></label>
-            <input type="email" id="uc-email" maxlength="254" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="field">
-            <label for="uc-role">Rank</label>
-            <select id="uc-role"></select>
-          </div>
-          <div class="field wide">
-            <label for="uc-password">Password</label>
-            <div class="btn-row" style="gap:0.4rem">
-              <input type="text" id="uc-password" minlength="8" maxlength="72" required
-                     placeholder="At least 8 characters" autocomplete="new-password"
-                     spellcheck="false" style="flex:1">
-              <button class="btn btn-sm" type="button" id="uc-gen">Generate</button>
+          <p class="ac-hint">You can act only on accounts below your own rank, and you can never grant your own rank. The server applies the same rule.</p>
+          <form class="ac-card ac-form" id="user-create" hidden autocomplete="off">
+            <div class="wide"><h2>Create an account</h2><p class="ac-hint">Ready to use, with no email verification, even while sign-ups are closed. Leave email blank and they sign in with the username.</p></div>
+            <div class="field"><label for="uc-username">Username</label><input type="text" id="uc-username" maxlength="20" required pattern="[A-Za-z][A-Za-z0-9_]{2,19}" placeholder="Letters, numbers, _" autocomplete="off" spellcheck="false"></div>
+            <div class="field"><label for="uc-display">Display name (optional)</label><input type="text" id="uc-display" maxlength="32" autocomplete="off"></div>
+            <div class="field"><label for="uc-email">Email (optional)</label><input type="email" id="uc-email" maxlength="254" autocomplete="off" spellcheck="false"></div>
+            <div class="field"><label for="uc-role">Rank</label><select id="uc-role"></select></div>
+            <div class="field wide"><label for="uc-password">Password</label><div class="ac-inline"><input type="text" id="uc-password" minlength="8" maxlength="72" required placeholder="At least 8 characters" autocomplete="new-password" spellcheck="false"><button class="btn btn-sm" type="button" id="uc-gen">Generate</button></div></div>
+            <div class="form-error wide" id="uc-error" role="alert" hidden></div>
+            <div class="ac-done wide" id="uc-done" hidden></div>
+            <div class="btn-row wide"><button class="btn btn-sm btn-cta" type="submit" id="uc-save">Create account</button><button class="btn btn-sm btn-flat" type="button" id="uc-cancel">Close</button></div>
+          </form>
+          <div class="ac-split" id="user-split">
+            <div class="ac-list" id="user-rows" aria-label="Account list"></div>
+            <div class="ac-detailwrap">
+              <button class="btn btn-sm ac-back" type="button" id="user-back" data-icon="back">Back to list</button>
+              <div class="ac-card" id="user-detail" tabindex="-1" role="region" aria-label="Selected account details"><p class="ac-empty">Select an account to manage it.</p></div>
             </div>
           </div>
-          <p class="form-error wide" id="uc-error" role="alert" hidden></p>
-          <div class="panel wide" id="uc-done" hidden></div>
-          <div class="btn-row wide">
-            <button class="btn btn-cta" type="submit" id="uc-save">Create account</button>
-            <button class="btn btn-flat" type="button" id="uc-cancel">Close</button>
+        </section>
+
+        <section class="tab-panel" data-panel="reports" data-desc="Reported content and accounts. Act on them, then mark them handled." hidden>
+          <div class="ac-seg" role="group" aria-label="Report state">
+            <button type="button" data-state="open" aria-pressed="true"><span class="lbl">Open</span></button>
+            <button type="button" data-state="closed" aria-pressed="false"><span class="lbl">Closed</span></button>
           </div>
-        </form>
-        <div class="two-col-list-wide admin-users-layout">
-          <div class="rows-scroll" aria-label="Account list"><div class="rows" id="user-rows"></div></div>
-          <div class="panel" id="user-detail" tabindex="-1" role="region" aria-label="Selected account details">
-            <p class="user-detail-empty">Select an account to manage it.</p>
+          <div id="report-list"></div>
+        </section>
+
+        <section class="tab-panel" data-panel="feedback" data-desc="One-way notes: bugs, ideas and game requests." hidden>
+          <div class="ac-seg" id="fb-filters" role="group" aria-label="Feedback state">
+            <button type="button" data-fb="new" aria-pressed="true"><span class="lbl">New</span></button>
+            <button type="button" data-fb="triaged" aria-pressed="false"><span class="lbl">Looking into it</span></button>
+            <button type="button" data-fb="done" aria-pressed="false"><span class="lbl">Done</span></button>
+            <button type="button" data-fb="declined" aria-pressed="false"><span class="lbl">Won't do</span></button>
           </div>
-        </div>
-      </section>
+          <div id="fb-list"></div>
+        </section>
 
-      <!-- reports -->
-      <section class="tab-panel" data-panel="reports" hidden>
-        <div class="admin-panel-intro"><h2>Moderation reports</h2><p>Review reported content and accounts, then record a resolution.</p></div>
-        <div class="pills" style="margin-bottom:1rem">
-          <button class="pill on" type="button" data-state="open">Open</button>
-          <button class="pill" type="button" data-state="closed">Closed</button>
-        </div>
-        <div id="report-list"></div>
-      </section>
+        <section class="tab-panel" data-panel="support" data-desc="Tickets are conversations that stay open until someone closes them." hidden>
+          <div class="ac-seg" id="sup-filters" role="group" aria-label="Ticket state">
+            <button type="button" data-sup="open" aria-pressed="true"><span class="lbl">Needs a reply</span></button>
+            <button type="button" data-sup="waiting" aria-pressed="false"><span class="lbl">Waiting on them</span></button>
+            <button type="button" data-sup="closed" aria-pressed="false"><span class="lbl">Closed</span></button>
+          </div>
+          <div id="sup-list"></div>
+        </section>
 
-      <!-- feedback -->
-      <section class="tab-panel" data-panel="feedback" hidden>
-        <div class="admin-panel-intro"><h2>Community feedback</h2><p>Triage new suggestions and keep their progress up to date.</p></div>
-        <div class="pills" style="margin-bottom:1rem" id="fb-filters">
-          <button class="pill on" type="button" data-fb="new">New</button>
-          <button class="pill" type="button" data-fb="triaged">Looking into it</button>
-          <button class="pill" type="button" data-fb="done">Done</button>
-          <button class="pill" type="button" data-fb="declined">Won't do</button>
-        </div>
-        <div id="fb-list"></div>
-      </section>
-
-      <!-- game data -->
-      <section class="tab-panel" data-panel="gamedata" hidden>
-        <div class="admin-panel-intro"><h2>Browser save editor</h2><p>Inspect your local game saves. Changes apply only to this browser, not other players.</p></div>
-        <div class="panel" style="margin-bottom:1rem">
-          <p class="tiny dimmer" style="margin:0 0 0.9rem">
-            Every value a game has saved in <em>this browser</em>, for whichever host
-            serves it. Editing changes your own copy — it is a save editor, not a
-            server cheat, so nothing here affects anyone else.
-          </p>
-          <div class="toolbar" style="position:static;margin:0;border:0;padding:0;background:none">
-            <label for="gd-game" class="label">Game</label>
-            <select id="gd-game" style="max-width:16rem"></select>
-            <label for="gd-host" class="label">Host</label>
-            <select id="gd-host"></select>
-            <div class="search">
-              <label for="gd-filter" class="sr-only">Filter keys</label>
-              <input type="search" id="gd-filter" placeholder="Filter keys or values…">
-            </div>
+        <section class="tab-panel" data-panel="gamedata" data-desc="A save editor for this browser only. Nothing here affects other players." hidden>
+          <p class="ac-hint">Every value a game has saved in this browser, for whichever host serves it.</p>
+          <div class="ac-tools">
+            <label class="ac-pick"><span>Game</span><select id="gd-game"></select></label>
+            <label class="ac-pick"><span>Host</span><select id="gd-host"></select></label>
+            <div class="ac-search"><label for="gd-filter" class="sr-only">Filter keys</label><input type="search" id="gd-filter" placeholder="Filter keys or values"></div>
             <button class="btn btn-sm btn-cta" type="button" id="gd-load">Load</button>
-            <button class="btn btn-sm btn-flat" type="button" id="gd-new">＋ New key</button>
+            <button class="btn btn-sm" type="button" id="gd-new" data-icon="plus">New key</button>
           </div>
-          <p class="tiny dimmer" id="gd-state" style="margin:0.8rem 0 0"></p>
-        </div>
+          <p class="ac-hint" id="gd-state" role="status"></p>
+          <p class="ac-hint" id="gd-scope"></p>
+          <div id="gd-presets" hidden></div>
+          <div id="gd-keys"></div>
+        </section>
 
-        <p class="tiny dimmer" id="gd-scope" style="margin:0 0 1rem"></p>
-        <div id="gd-presets" hidden style="margin-bottom:1rem"></div>
-        <div id="gd-keys"></div>
-      </section>
+        <section class="tab-panel" data-panel="logins" data-desc="Sign-in history. A run of failures on one account looks like a break-in attempt." hidden>
+          <p class="ac-note" id="login-note" hidden><strong>This backend shows successful sign-ins only.</strong> Failed attempts are in the Supabase dashboard under Authentication, then Logs. An empty list does not mean nobody has failed a sign-in.</p>
+          <div id="login-rows"></div>
+        </section>
 
-      <!-- support -->
-      <section class="tab-panel" data-panel="support" hidden>
-        <div class="admin-panel-intro"><h2>Support inbox</h2><p>Reply to open tickets and track conversations awaiting a response.</p></div>
-        <div class="pills" style="margin-bottom:1rem" id="sup-filters">
-          <button class="pill on" type="button" data-sup="open">Needs a reply</button>
-          <button class="pill" type="button" data-sup="waiting">Waiting on them</button>
-          <button class="pill" type="button" data-sup="closed">Closed</button>
-        </div>
-        <div id="sup-list"></div>
-      </section>
+        <section class="tab-panel" data-panel="playlists" data-desc="Publicly shared playlists and staff-owned ones. Removing one deletes it for its owner too." hidden>
+          <div class="ac-tools"><div class="ac-search"><label for="pl-q" class="sr-only">Search playlists</label><input type="search" id="pl-q" placeholder="Search playlists or owners" autocomplete="off"></div></div>
+          <div id="pl-rows"></div>
+        </section>
 
-      <!-- logins -->
-      <section class="tab-panel" data-panel="logins" hidden>
-        <div class="admin-panel-intro"><h2>Sign-in history</h2><p>Review available account sign-in events and check the backend coverage note.</p></div>
-        <div class="panel" style="margin-bottom:1rem">
-          <p class="tiny dimmer" style="margin:0">
-            Sign-in history. A run of failures against one account is what a
-            break-in attempt looks like.
-          </p>
-          <p class="tiny dimmer" id="login-note" hidden style="margin:0.6rem 0 0">
-            <b>Successful sign-ins only on this backend.</b> The password check
-            happens inside Supabase Auth, in a schema this site cannot read, so
-            failed attempts are not listed here — they are in the Supabase
-            dashboard under Authentication → Logs. Do not read an empty list as
-            "nobody has ever failed a sign-in".
-          </p>
-        </div>
-        <div class="rows" id="login-rows"></div>
-      </section>
-
-      <!-- playlists -->
-      <section class="tab-panel" data-panel="playlists" hidden>
-        <div class="admin-panel-intro"><h2>Shared playlists</h2><p>Review public playlists and staff-owned collections. Removal also affects the owner.</p></div>
-        <div class="panel" style="margin-bottom:1rem">
-          <p class="tiny dimmer" style="margin:0">
-            Every playlist shared publicly through Campus+. Private playlists stay
-            private — this only lists what people chose to share, plus anything
-            staff themselves own. Removing one deletes it for its owner too.
-          </p>
-        </div>
-        <div class="field" style="margin-bottom:1rem">
-          <label for="pl-q">Search playlists</label>
-          <input type="text" id="pl-q" placeholder="Search playlists or owners…" autocomplete="off">
-        </div>
-        <div class="rows" id="pl-rows"></div>
-      </section>
-
-      <!-- games (owner only) -->
-      <section class="tab-panel" data-panel="games" hidden>
-        <div class="admin-panel-intro"><h2>Game catalogue</h2><p>Review listings, host availability, and catalogue changes.</p></div>
-
-        <div class="metrics" style="margin-bottom:1rem">
-          <div class="metric"><b id="cg-k-total">0</b><span>In the catalogue</span></div>
-          <div class="metric"><b id="cg-k-added">0</b><span>Added here</span></div>
-          <div class="metric"><b id="cg-k-hidden">0</b><span>Hidden</span></div>
-          <div class="metric"><b id="cg-k-gone">0</b><span>No host</span></div>
-        </div>
-
-        <div class="panel" style="margin-bottom:1rem">
-          <div class="toolbar" style="position:static;margin:0;border:0;padding:0;background:none">
-            <div class="search">
-              <label for="cg-q" class="sr-only">Search the catalogue</label>
-              <input type="search" id="cg-q" placeholder="Search all titles…" autocomplete="off">
-            </div>
-            <label for="cg-filter-cat" class="label">Category</label>
-            <select id="cg-filter-cat" style="width:auto"></select>
-            <label for="cg-filter-state" class="label">Show</label>
-            <select id="cg-filter-state" style="width:auto">
-              <option value="all">Everything</option>
-              <option value="added">Added here</option>
-              <option value="hidden">Hidden</option>
-              <option value="gone">No host</option>
-              <option value="shipped">Shipped only</option>
-            </select>
-            <span class="fill"></span>
-            <button class="btn btn-sm btn-cta" type="button" id="cg-new">＋ Add a game</button>
+        <section class="tab-panel" data-panel="games" data-desc="Add, edit, hide and restore listings without a deploy." hidden>
+          <p class="ac-summary"><b id="cg-k-total">–</b> in the catalogue, <b id="cg-k-added">–</b> added here, <b id="cg-k-hidden">–</b> hidden, <b id="cg-k-gone">–</b> with no host.</p>
+          <div class="ac-tools">
+            <div class="ac-search"><label for="cg-q" class="sr-only">Search the catalogue</label><input type="search" id="cg-q" placeholder="Search all titles" autocomplete="off"></div>
+            <label class="ac-pick"><span>Category</span><select id="cg-filter-cat"></select></label>
+            <label class="ac-pick"><span>Show</span><select id="cg-filter-state"><option value="all">Everything</option><option value="added">Added here</option><option value="hidden">Hidden</option><option value="gone">No host</option><option value="shipped">Shipped only</option></select></label>
+            <button class="btn btn-sm btn-cta" type="button" id="cg-new" data-icon="plus">Add a game</button>
           </div>
-          <p class="tiny dimmer" id="cg-count" style="margin:0.8rem 0 0"></p>
-        </div>
+          <div class="ac-block-head" id="cg-form-head" hidden><h2 id="cg-form-title">Add a game</h2><button class="btn btn-sm btn-flat" type="button" id="cg-close">Close</button></div>
+          <p class="ac-hint" id="cg-form-note" hidden>This stores a pointer to files hosted elsewhere, not the files. Pick a known host and give the path inside it, or paste a full https:// URL.</p>
+          <form class="ac-card cat-form" id="cat-form" hidden>
+            <div class="field"><label for="cg-title">Title</label><input type="text" id="cg-title" maxlength="120" required placeholder="Super Something"></div>
+            <div class="field"><label for="cg-id">Id (the URL slug)</label><input type="text" id="cg-id" maxlength="80" required placeholder="super-something"></div>
+            <div class="field"><label for="cg-host">Host</label><select id="cg-host"></select></div>
+            <div class="field"><label for="cg-category">Category</label><select id="cg-category"></select></div>
+            <div class="field wide"><label for="cg-source">Path or full URL</label><input type="text" id="cg-source" maxlength="400" required placeholder="games/super-something/index.html"></div>
+            <div class="field wide"><label for="cg-desc">Description (optional)</label><input type="text" id="cg-desc" maxlength="400" placeholder="One line about it"></div>
+            <div class="field wide"><label for="cg-notice">Warning shown before play (optional)</label><input type="text" id="cg-notice" maxlength="600" placeholder="Saves don't carry between versions"></div>
+            <div class="field"><label for="cg-risk">Blocked-network risk</label><select id="cg-risk"><option value="low">Low, usually loads</option><option value="medium">Medium</option><option value="high">High, often blocked</option><option value="unknown" selected>Unknown</option></select></div>
+            <div class="field"><label for="cg-embed">Framing</label><select id="cg-embed"><option value="allowed" selected>Plays in the page</option><option value="direct">New tab only</option></select></div>
+            <div class="cat-preview wide" id="cg-preview"><div class="shot" id="cg-shot"></div><div><strong id="cg-pv-title">Preview</strong><p class="ac-hint" id="cg-pv-url">Fill in a title and a path.</p></div></div>
+            <p class="form-error wide" id="cg-error" role="alert" hidden></p>
+            <div class="btn-row wide"><button class="btn btn-sm btn-cta" type="submit" id="cg-save">Add to the catalogue</button><button class="btn btn-sm btn-flat" type="button" id="cg-reset">Clear</button></div>
+          </form>
+          <p class="ac-hint" id="cg-count"></p>
+          <div class="game-rows" id="cg-list"></div>
+        </section>
 
-        <div class="game-rows" id="cg-list"></div>
-
-        <!-- add / edit, revealed by the button above -->
-        <div class="block-head" id="cg-form-head" hidden style="margin-top:1.6rem">
-          <h2 id="cg-form-title">Add a game</h2><span class="fill"></span>
-          <button class="btn btn-sm btn-flat" type="button" id="cg-close">Close</button>
-        </div>
-
-        <div class="panel" id="cg-form-note" hidden style="margin-bottom:1rem">
-          <p class="tiny dimmer" style="margin:0">
-            This points at files hosted somewhere else; it does not store them.
-            Pick one of the known hosts and give the path inside it, or paste a
-            full <code>https://</code> URL to anywhere.
-          </p>
-        </div>
-
-        <form class="panel cat-form" id="cat-form" hidden style="margin-bottom:1rem">
-          <div class="field">
-            <label for="cg-title">Title</label>
-            <input type="text" id="cg-title" maxlength="120" required placeholder="Super Something">
+        <section class="tab-panel" data-panel="workbench" data-desc="Open the remote machine you have set up." hidden>
+          <div class="ac-card">
+            <p>Full keyboard and mouse over a direct, end-to-end encrypted connection. It opens in its own tab; nothing about it runs inside this page.</p>
+            <a class="btn btn-sm btn-cta" id="wb-open" href="/workbench/" target="_blank" rel="noopener noreferrer">Open workbench</a>
           </div>
-          <div class="field">
-            <label for="cg-id">Id <span class="dimmer">(the URL slug)</span></label>
-            <input type="text" id="cg-id" maxlength="80" required placeholder="super-something">
-          </div>
-          <div class="field">
-            <label for="cg-host">Host</label>
-            <select id="cg-host"></select>
-          </div>
-          <div class="field">
-            <label for="cg-category">Category</label>
-            <select id="cg-category"></select>
-          </div>
-          <div class="field wide">
-            <label for="cg-source">Path or full URL</label>
-            <input type="text" id="cg-source" maxlength="400" required
-                   placeholder="games/super-something/index.html">
-          </div>
-          <div class="field wide">
-            <label for="cg-desc">Description <span class="dimmer">(optional)</span></label>
-            <input type="text" id="cg-desc" maxlength="400" placeholder="One line about it.">
-          </div>
-          <div class="field wide">
-            <label for="cg-notice">Warning shown before play <span class="dimmer">(optional)</span></label>
-            <input type="text" id="cg-notice" maxlength="600"
-                   placeholder="e.g. saves don't carry between versions">
-          </div>
-          <div class="field">
-            <label for="cg-risk">Blocked-network risk</label>
-            <select id="cg-risk">
-              <option value="low">Low — usually loads</option>
-              <option value="medium">Medium</option>
-              <option value="high">High — often blocked</option>
-              <option value="unknown" selected>Unknown</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="cg-embed">Framing</label>
-            <select id="cg-embed">
-              <option value="allowed" selected>Plays in the page</option>
-              <option value="direct">New tab only</option>
-            </select>
-          </div>
+        </section>
 
-          <div class="cat-preview wide" id="cg-preview">
-            <div class="shot" id="cg-shot"></div>
-            <div>
-              <strong id="cg-pv-title">Preview</strong>
-              <p class="tiny dimmer" style="margin:0" id="cg-pv-url">Fill in a title and a path.</p>
-            </div>
-          </div>
+        <section class="tab-panel" data-panel="audit" data-desc="Every staff action, append-only, including your own." hidden>
+          <div class="ac-tools"><div class="ac-search"><label for="audit-q" class="sr-only">Search the audit log</label><input type="search" id="audit-q" autocomplete="off" placeholder="Search by action, username or detail"></div></div>
+          <div id="audit-rows"></div>
+        </section>
 
-          <p class="form-error wide" id="cg-error" role="alert" hidden></p>
-          <div class="btn-row wide">
-            <button class="btn btn-cta" type="submit" id="cg-save">Add to the catalogue</button>
-            <button class="btn btn-flat" type="button" id="cg-reset">Clear</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- workbench (owner only) -->
-      <section class="tab-panel" data-panel="workbench" hidden>
-        <div class="admin-panel-intro"><h2>Remote workbench</h2><p>Open your configured remote machine in a separate tab.</p></div>
-        <div class="panel" style="margin-bottom:1rem">
-          <p class="tiny dimmer" style="margin:0">
-            Reach a machine you've set up for this from wherever you are — full
-            keyboard and mouse, direct end-to-end encrypted connection. Opens in its
-            own tab; nothing about it runs inside this page.
-          </p>
-        </div>
-        <div class="panel">
-          <div class="btn-row">
-            <a class="btn btn-cta" id="wb-open" href="/workbench/" target="_blank" rel="noopener noreferrer">Open workbench →</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- audit -->
-      <section class="tab-panel" data-panel="audit" hidden>
-        <div class="admin-panel-intro"><h2>Staff audit trail</h2><p>Search the append-only record of staff actions and catalogue changes.</p></div>
-        <div class="panel" style="margin-bottom:1rem">
-          <div class="search">
-            <label for="audit-q" class="sr-only">Search the audit trail</label>
-            <input type="search" id="audit-q" autocomplete="off"
-                   placeholder="Search by action, username or detail…">
-          </div>
-          <p class="tiny dimmer" style="margin:0.8rem 0 0">
-            Every staff action, append-only, including your own. Rank changes,
-            suspensions, deletions, messages removed by a moderator, closed
-            reports and catalogue edits all land here as they happen.
-          </p>
-        </div>
-        <div class="rows" id="audit-rows"></div>
-      </section>
-
-      <!-- help -->
-      <section class="tab-panel" data-panel="help" hidden>
-        <div class="admin-panel-intro"><h2>Console guide</h2><p>Understand staff ranks, available sections, and keyboard shortcuts.</p></div>
-        <div class="help-grid">
-
-          <section class="panel">
-            <h2 class="help-h">What each section does</h2>
-            <dl class="help-list" id="help-tabs"></dl>
-          </section>
-
-          <section class="panel">
-            <h2 class="help-h">Keyboard shortcuts</h2>
-            <p class="tiny dimmer" style="margin:0 0 0.9rem">
-              Single-key shortcuts are ignored while you're typing, and while a
-              game is running — a stray keypress after an iframe loses focus
-              would otherwise navigate you out of the game. The admin combo
-              uses a modifier precisely so it still works mid-game.
-              All of them can be switched off in <a href="settings.html">Settings</a>.
-            </p>
-            <div class="admin-table-scroll" role="region" aria-label="Keyboard shortcut reference" tabindex="0">
-            <table class="keys-table">
-              <thead><tr><th>Key</th><th>Does</th><th>Where</th></tr></thead>
-              <tbody id="help-keys"></tbody>
-            </table>
-            </div>
-          </section>
-
-          <section class="panel">
-            <h2 class="help-h">Ranks</h2>
-            <p class="tiny dimmer" style="margin:0 0 0.9rem">
-              Ranks are ordered, not a list of flags. The rule everywhere is the
-              same: <b>you can only act on someone below you</b>, and you can
-              never promote anyone to your own rank. The server enforces this —
-              hiding a button here is convenience, not security.
-            </p>
-            <dl class="help-list" id="help-ranks"></dl>
-          </section>
-
-          <section class="panel">
-            <h2 class="help-h">Things worth knowing</h2>
-            <ul class="help-notes" id="help-notes"></ul>
-          </section>
-
-        </div>
-      </section>
+        <section class="tab-panel" data-panel="help" data-desc="What each section does, what each rank can do, and keyboard shortcuts." hidden>
+          <section class="ac-block"><div class="ac-block-head"><h2>Sections</h2></div><dl class="help-list" id="help-tabs"></dl></section>
+          <section class="ac-block"><div class="ac-block-head"><h2>Ranks</h2></div>
+            <p class="ac-hint">Ranks are ordered. You can only act on someone below you, and you can never promote anyone to your own rank. The server enforces this; hiding a button here is convenience.</p>
+            <dl class="help-list" id="help-ranks"></dl></section>
+          <section class="ac-block"><div class="ac-block-head"><h2>Keyboard shortcuts</h2></div>
+            <p class="ac-hint">Single-key shortcuts are ignored while you type and while a game is running. The console shortcut uses a modifier so it works mid-game. All can be switched off in <a href="settings.html">Settings</a>. In this console, Enter or Space selects an account and Esc closes the section menu.</p>
+            <div class="ac-scroll" role="region" aria-label="Keyboard shortcut reference" tabindex="0"><table class="keys-table"><thead><tr><th>Key</th><th>Does</th><th>Where</th></tr></thead><tbody id="help-keys"></tbody></table></div></section>
+          <section class="ac-block"><div class="ac-block-head"><h2>Things worth knowing</h2></div><ul class="help-notes" id="help-notes"></ul></section>
+        </section>
 
       </div>
     </div>
@@ -614,7 +302,14 @@
   <script src="js/features/motion-fx.js"></script>
   <script src="js/features/context-menu.js"></script>
   <script src="js/pages/page-gamedata.js"></script>
-  <script src="js/pages/page-admin.js"></script>
-  <script src="js/pages/page-admin-design.js"></script>
+  <script src="js/pages/admin/core.js"></script>
+  <script src="js/pages/admin/overview.js"></script>
+  <script src="js/pages/admin/users.js"></script>
+  <script src="js/pages/admin/user-detail.js"></script>
+  <script src="js/pages/admin/queues.js"></script>
+  <script src="js/pages/admin/records.js"></script>
+  <script src="js/pages/admin/catalog.js"></script>
+  <script src="js/pages/admin/help.js"></script>
+  <script src="js/pages/admin/boot.js"></script>
 </body>
 </html>

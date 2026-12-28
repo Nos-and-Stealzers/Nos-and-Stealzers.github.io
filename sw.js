@@ -3,7 +3,7 @@
    pepersfight's Build files, which are version-stamped in their URLs and cached
    so returning players skip the wasm download. Bump SHELL_VERSION after a deploy. */
 
-var SHELL_VERSION = "ach-shell-v153";
+var SHELL_VERSION = "ach-shell-v154";
 
 /* Pepersfight build files are version-stamped in their URL (?v=x.y.z), so a cached
    copy can never go stale: the first visit fills this cache and repeat visits skip
@@ -79,7 +79,15 @@ var SHELL = [
   "js/pages/page-notifications.js",
   "js/pages/page-profile.js",
   "js/pages/page-settings.js",
-  "js/pages/page-admin.js",
+  "js/pages/admin/core.js",
+  "js/pages/admin/overview.js",
+  "js/pages/admin/users.js",
+  "js/pages/admin/user-detail.js",
+  "js/pages/admin/queues.js",
+  "js/pages/admin/records.js",
+  "js/pages/admin/catalog.js",
+  "js/pages/admin/help.js",
+  "js/pages/admin/boot.js",
   "js/pages/page-admin-search.js",
   "data/games.js",
   "data/mod-games.js",

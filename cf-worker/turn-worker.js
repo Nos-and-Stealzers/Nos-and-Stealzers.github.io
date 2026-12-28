@@ -30,9 +30,9 @@ const CORS = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
-const SUPABASE_URL = "https://qopjzxrjkkljpumyirtb.supabase.co";
+const SUPABASE_URL = "https://ffzptqppuygdmcpsfrsw.supabase.co";
 // The project's public anon key (the same one the site ships); not a secret.
-const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvcGp6eHJqa2tsanB1bXlpcnRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxOTE0NzYsImV4cCI6MjA5MTc2NzQ3Nn0.wHLn-q1OpO0HP87yiDGnNmHfnI0J_AUDEXT09HpKUNg";
+const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmenB0cXBwdXlnZG1jcHNmcnN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MjI1MDIsImV4cCI6MjExMzk5ODUwMn0.vWnGfBdQCvXZo5s-7DmCIIQDNGg8XVWC2RbsT-eT2FY";
 
 // Relay credentials cost bandwidth on our account, so they are only minted
 // for a signed-in hub user: the site POSTs its Supabase access token and we

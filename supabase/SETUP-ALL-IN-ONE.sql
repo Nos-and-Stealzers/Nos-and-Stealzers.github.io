@@ -5182,11 +5182,11 @@ begin
     update public.profiles set avatar_url = null
      where avatar_url is not null and avatar_url <> ''
        and not ((avatar_url like 'data:image/%' and char_length(avatar_url) <= 200000)
-             or avatar_url like 'https://qopjzxrjkkljpumyirtb.supabase.co/storage/v1/object/public/avatars/%');
+             or avatar_url like 'https://ffzptqppuygdmcpsfrsw.supabase.co/storage/v1/object/public/avatars/%');
     alter table public.profiles add constraint profiles_avatar_url_safe check (
       avatar_url is null or avatar_url = ''
       or (avatar_url like 'data:image/%' and char_length(avatar_url) <= 200000)
-      or avatar_url like 'https://qopjzxrjkkljpumyirtb.supabase.co/storage/v1/object/public/avatars/%'
+      or avatar_url like 'https://ffzptqppuygdmcpsfrsw.supabase.co/storage/v1/object/public/avatars/%'
     ) not valid;
   end if;
   if not exists (select 1 from pg_constraint where conname = 'profiles_text_lengths') then

@@ -25,8 +25,8 @@ const STUN = {
   urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"],
 };
 
-const SUPABASE_URL = "https://qopjzxrjkkljpumyirtb.supabase.co";
-const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvcGp6eHJqa2tsanB1bXlpcnRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxOTE0NzYsImV4cCI6MjA5MTc2NzQ3Nn0.wHLn-q1OpO0HP87yiDGnNmHfnI0J_AUDEXT09HpKUNg"; // public anon key, same as the site ships
+const SUPABASE_URL = "https://ffzptqppuygdmcpsfrsw.supabase.co";
+const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmenB0cXBwdXlnZG1jcHNmcnN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MjI1MDIsImV4cCI6MjExMzk5ODUwMn0.vWnGfBdQCvXZo5s-7DmCIIQDNGg8XVWC2RbsT-eT2FY"; // public anon key, same as the site ships
 
 // Only signed-in hub users get relay credentials (they cost bandwidth).
 // The site POSTs its Supabase access token as a text/plain body.

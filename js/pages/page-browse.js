@@ -40,6 +40,13 @@
     qBox.value = state.q;
     sortBox.value = state.sort;
 
+    /* On small screens the 30-odd pills would push every game off the first
+       screen, so start folded unless a filter is already on. */
+    var filters = document.getElementById("filters");
+    if (filters && window.matchMedia && window.matchMedia("(max-width: 900px)").matches) {
+      filters.open = state.category !== "all" || state.embed || state.risk || state.local || state.fav;
+    }
+
     /* ---- category pills ---- */
     var allPill = UI.el("button", "pill", "All · " + Catalog.all.length);
     allPill.type = "button";

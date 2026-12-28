@@ -51,14 +51,17 @@
       <button class="btn btn-flat" type="button" id="reset">Reset</button>
     </div>
 
-    <div class="pills" id="f-flags">
-      <button class="pill" type="button" data-flag="embed" aria-pressed="false">Plays in page</button>
-      <button class="pill" type="button" data-flag="risk" aria-pressed="false">Stable only</button>
-      <button class="pill" type="button" data-flag="local" aria-pressed="false">Hosted here</button>
-      <button class="pill" type="button" data-flag="fav" aria-pressed="false">Pinned</button>
-    </div>
+    <details class="filters" id="filters" open>
+      <summary>Filters and categories</summary>
+      <div class="pills" id="f-flags">
+        <button class="pill" type="button" data-flag="embed" aria-pressed="false">Plays in page</button>
+        <button class="pill" type="button" data-flag="risk" aria-pressed="false">Stable only</button>
+        <button class="pill" type="button" data-flag="local" aria-pressed="false">Hosted here</button>
+        <button class="pill" type="button" data-flag="fav" aria-pressed="false">Pinned</button>
+      </div>
 
-    <div class="pills" id="f-cats"></div>
+      <div class="pills" id="f-cats"></div>
+    </details>
 
     <p class="count-line" id="count">…</p>
 

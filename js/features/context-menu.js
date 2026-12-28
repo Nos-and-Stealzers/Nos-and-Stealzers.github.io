@@ -138,8 +138,8 @@
     items.push({ head: "Go to" });
     items.push({ ico: "◧", label: "Home", act: function () { location.href = "index.html"; } });
     items.push({ ico: "▤", label: "All games", act: function () { location.href = "browse.html"; } });
-    items.push({ ico: "▶", label: "Campus+", act: function () { location.href = "campus-plus.html"; } });
-    items.push({ ico: "★", label: "Library", act: function () { location.href = "library.html"; } });
+    items.push({ ico: "▶", label: "Campus+", act: function () { location.href = "plus.html"; } });
+    items.push({ ico: "★", label: "My games", act: function () { location.href = "library.html"; } });
     items.push({ ico: "⚙", label: "Settings", act: function () { location.href = "settings.html"; } });
     return items;
   }

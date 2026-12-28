@@ -91,7 +91,7 @@
           var edit = UI.el("a", "btn btn-cta", "Edit profile");
           edit.href = "settings.html";
           acts.appendChild(edit);
-          var lib = UI.el("a", "btn", "My shelf");
+          var lib = UI.el("a", "btn", "My games");
           lib.href = "library.html";
           acts.appendChild(lib);
         } else {

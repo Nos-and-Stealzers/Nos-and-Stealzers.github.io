@@ -114,7 +114,7 @@
     UI.render(document.getElementById("g-suggested"), Catalog.forYou(8), { numbered: false });
 
     var cats = document.getElementById("g-cats");
-    Catalog.categories.forEach(function (cat) {
+    Catalog.categories.slice(0, 8).forEach(function (cat) {
       var a = UI.el("a", "cat");
       a.href = "browse.html?category=" + cat.id;
       a.appendChild(UI.el("span", "ico", cat.icon));
@@ -124,7 +124,7 @@
     });
 
     var stable = Catalog.sort(inPage.filter(function (g) { return g.risk === "low"; }), "random");
-    UI.render(document.getElementById("g-inpage"), stable.slice(0, 12), { desc: false });
+    UI.render(document.getElementById("g-inpage"), stable.slice(0, 6), { desc: false });
   }
 
   function refreshMine() {

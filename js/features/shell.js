@@ -8,16 +8,49 @@
   var el = window.UI.el;
 
   var NAV = [
-    { href: "index.html", icon: "◧", label: "Home" },
-    { href: "sponsored.html", icon: "▶", label: "Sponsored", tag: "New" },
-    { href: "minecraft.html", icon: "⛏", label: "Minecraft!" },
-    { href: "browse.html", icon: "▤", label: "All games", count: function () { return window.Catalog.all.length; } },
-    { href: "categories.html", icon: "◫", label: "Categories", count: function () { return window.Catalog.categories.length; } },
-    { href: "library.html", icon: "★", label: "Pinned", count: function () { return window.Store.favorites().length; } },
-    { href: "plus.html", icon: "✦", label: "Campus+" },
-    { href: "ai.html", icon: "✧", label: "Campus AI", tag: "Beta" },
-    { href: "stats.html", icon: "◔", label: "Activity" }
+    { label: "Play", items: [
+      { href: "index.html", icon: "◧", label: "Home" },
+      { href: "browse.html", icon: "▤", label: "All games", count: function () { return window.Catalog.all.length; } },
+      { href: "minecraft.html", icon: "⛏", label: "Minecraft!" },
+      { href: "sponsored.html", icon: "▶", label: "Sponsored", tag: "New" },
+      { href: "library.html", icon: "★", label: "My games", count: function () { return window.Store.favorites().length; } }
+    ] },
+    { label: "Extras", items: [
+      { href: "plus.html", icon: "✦", label: "Campus+" },
+      { href: "lounge.html", icon: "◆", label: "Arcade Lounge" }
+    ] }
   ];
+
+  var HELP_NAV = [
+    { href: "support.html", icon: "?", label: "Help and support" },
+    { href: "feedback.html", icon: "✎", label: "Send feedback" },
+    { href: "about.html", icon: "ⓘ", label: "About the arcade" }
+  ];
+
+  /* Related pages share one menu entry and a row of tabs at the top of each.
+     The first link in a group is the one the menu points to. */
+  var GROUPS = [
+    { name: "Games", links: [["browse.html", "All games"], ["categories.html", "Categories"]] },
+    { name: "My games", links: [["library.html", "Pinned and history"], ["stats.html", "Activity"]] },
+    { name: "Minecraft", links: [["minecraft.html", "Versions"], ["skin-converter.html", "Skin converter"], ["patentsmp.html", "Server"]] },
+    { name: "Campus+", links: [["plus.html", "Perks and mods"], ["campus-plus.html", "Videos"], ["ai.html", "Campus AI"]] },
+    { name: "Help", links: [["support.html", "Help"], ["feedback.html", "Feedback"], ["about.html", "About"]] },
+    /* No tabs on messages.html itself: the chat fills the screen. */
+    { name: "Social", skip: "messages.html", links: [["friends.html", "Friends"], ["messages.html", "Messages"], ["notifications.html", "Notifications"]] }
+  ];
+
+  function groupOf(file) {
+    return GROUPS.filter(function (g) {
+      return g.links.some(function (l) { return l[0] === file; });
+    })[0];
+  }
+
+  /* Is `href` the menu entry that stands for the page we're on? */
+  function covers(href, here) {
+    if (href === here) return true;
+    var g = groupOf(here);
+    return !!g && g.name !== "Social" && g.name !== "Help" && g.links[0][0] === href;
+  }
 
   /* Social always shows once a backend answers, signed in or not — hiding it
      when signed out just makes the features undiscoverable. Clicking through
@@ -37,9 +70,8 @@
   var TABS = [
     { href: "index.html", icon: "◧", label: "Home" },
     { href: "browse.html", icon: "▤", label: "Games" },
-    { href: "categories.html", icon: "◫", label: "Categories" },
-    { href: "library.html", icon: "★", label: "Pinned" },
-    { href: "stats.html", icon: "◔", label: "You" }
+    { href: "minecraft.html", icon: "⛏", label: "Minecraft" },
+    { href: "library.html", icon: "★", label: "My games" }
   ];
 
   function page() {
@@ -84,9 +116,9 @@
     var nav = el("nav", "rail-nav");
     nav.setAttribute("aria-label", "Sections");
 
-    nav.appendChild(el("span", "label", "Library"));
-    NAV.forEach(function (item) {
-      nav.appendChild(navLink(item, here));
+    NAV.forEach(function (group) {
+      nav.appendChild(el("span", "label", group.label));
+      group.items.forEach(function (item) { nav.appendChild(navLink(item, here)); });
     });
 
     /* Social + account sections fill in once Session settles. */
@@ -100,17 +132,8 @@
     nav.appendChild(account);
 
     var extras = el("details", "rail-extras");
-    extras.appendChild(el("summary", null, "More ways to explore"));
-    [
-      { href: "browse.html?embed=1", icon: "▶", label: "Play in this tab" },
-      { href: "browse.html?risk=low", icon: "✓", label: "Reliable games" },
-      { href: "browse.html?sort=played", icon: "◔", label: "Most played" },
-      { href: "feedback.html", icon: "✎", label: "Send feedback" },
-      { href: "support.html", icon: "?", label: "Help & support" },
-      { href: "patentsmp.html", icon: "⛏", label: "Minecraft server" },
-      { href: "lounge.html", icon: "◆", label: "Arcade Lounge" },
-      { href: "about.html", icon: "ⓘ", label: "About the arcade" }
-    ].forEach(function (item) {
+    extras.appendChild(el("summary", null, "Help"));
+    HELP_NAV.forEach(function (item) {
       if (item.href === here) extras.open = true;
       extras.appendChild(navLink(item, here));
     });
@@ -172,7 +195,7 @@
       b.hidden = true;
       a.appendChild(b);
     }
-    if (item.href === here) a.setAttribute("aria-current", "page");
+    if (covers(item.href, here)) a.setAttribute("aria-current", "page");
     return a;
   }
 
@@ -349,18 +372,54 @@
       a.href = tab.href;
       a.appendChild(el("span", "ico", tab.icon));
       a.appendChild(el("span", null, tab.label));
-      if (tab.href === here) a.setAttribute("aria-current", "page");
+      if (covers(tab.href, here)) a.setAttribute("aria-current", "page");
       nav.appendChild(a);
     });
+    /* Everything else is one tap away in the side menu. */
+    var menu = el("button");
+    menu.type = "button";
+    menu.id = "tab-menu";
+    menu.setAttribute("aria-controls", "rail");
+    menu.setAttribute("aria-expanded", "false");
+    menu.appendChild(el("span", "ico", "≡"));
+    menu.appendChild(el("span", null, "Menu"));
+    menu.addEventListener("click", function () { toggleRail(true, menu); });
+    nav.appendChild(menu);
     return nav;
   }
 
-  function toggleRail(open) {
+  function buildPageTabs(here) {
+    var group = groupOf(here);
+    var main = document.getElementById("main");
+    if (!group || !main || group.skip === here) return;
+    var nav = el("nav", "page-tabs");
+    nav.setAttribute("aria-label", group.name + " pages");
+    group.links.forEach(function (link) {
+      var a = el("a", null, link[1]);
+      a.href = link[0];
+      if (link[0] === here) a.setAttribute("aria-current", "page");
+      nav.appendChild(a);
+    });
+    main.insertBefore(nav, main.firstChild);
+  }
+
+  var opener = null;
+
+  function toggleRail(open, from) {
     if (!rail) return;
+    var was = rail.classList.contains("open");
     rail.classList.toggle("open", open);
     scrim.hidden = !open;
-    var burger = document.querySelector(".topbar .btn");
-    if (burger) burger.setAttribute("aria-expanded", open ? "true" : "false");
+    document.querySelectorAll('[aria-controls="rail"]').forEach(function (button) {
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    if (open) {
+      opener = from || document.querySelector(".topbar .btn");
+      var first = rail.querySelector(".rail-nav a");
+      if (first) first.focus({ preventScroll: true });
+    } else if (was && opener) {
+      opener.focus({ preventScroll: true });
+    }
   }
 
   /* ------------------------------------------------------- quick settings */
@@ -838,15 +897,8 @@
       bar.setAttribute("role", "status");
       bar.style.cssText =
         "background:var(--surface);color:var(--ink);border:1px solid var(--line);" +
-        "border-radius:var(--r);box-shadow:0 12px 32px rgba(0,0,0,0.28);" +
-        "margin:0.6rem 1rem 0 calc(var(--rail) + 1rem);padding:0.75rem 1rem;" +
+        "border-radius:var(--r);padding:0.75rem 1rem;" +
         "max-width:680px;font-size:0.85rem;line-height:1.45";
-      /* Phones: .site-announce switches to position:fixed across the width —
-         drop the rail margin there and let the media query breathe. */
-      if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) {
-        bar.style.margin = "0.5rem 0.75rem 0";
-        bar.style.maxWidth = "none";
-      }
 
       var chip = el("span", "ann-chip", v.label);
       chip.style.cssText = "flex:none;background:" + v.chip + ";color:" + v.ink +
@@ -879,10 +931,22 @@
       close.setAttribute("aria-label", "Dismiss");
       close.addEventListener("click", function () {
         bar.remove();
+        document.documentElement.style.removeProperty("--ann-h");
         try { window.localStorage.setItem(key, sig); } catch (e) { /* private mode */ }
       });
       bar.appendChild(close);
-      document.body.insertBefore(bar, document.body.firstChild);
+      var host = document.getElementById("main") || document.body;
+      host.insertBefore(bar, host.firstChild);
+      /* Full-height layouts (Messages) subtract the banner so their last row
+         stays on screen. */
+      var measure = function () {
+        if (!bar.isConnected) return;
+        var cs = window.getComputedStyle(bar);
+        document.documentElement.style.setProperty("--ann-h",
+          (bar.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)) + "px");
+      };
+      measure();
+      window.addEventListener("resize", measure);
     }).catch(function () { /* not signed in, or nothing live — fine either way */ });
   }
 
@@ -993,6 +1057,7 @@
       frag.appendChild(scrim);
       mount.replaceWith(frag);
       document.body.appendChild(buildTabbar(here));
+      buildPageTabs(here);
     }
 
     var foot = document.querySelector('[data-shell="foot"]');
@@ -1001,7 +1066,8 @@
       f.appendChild(el("span", null, SITE.name + " · " + SITE.build + " · " +
         window.Catalog.all.length + " titles"));
       var links = el("span");
-      [["Manual", "about.html"], ["All games", "browse.html"], ["Categories", "categories.html"]]
+      [["All games", "browse.html"], ["Categories", "categories.html"], ["Help", "support.html"],
+       ["Feedback", "feedback.html"], ["About", "about.html"], ["Terms", "terms.html"], ["Privacy", "privacy.html"]]
         .forEach(function (pair, i) {
           if (i) links.appendChild(document.createTextNode(" · "));
           var a = el("a", null, pair[0]);

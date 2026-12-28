@@ -24,10 +24,11 @@
     .mc-ico { filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35)); }
     .mc-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0.1rem 0; }
     .mc-chips li { font-size: 0.78rem; padding: 0.18rem 0.55rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted, #9aa3b2); }
-    .mc-server { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .mc-server { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
     .mc-way h3 { margin: 0 0 0.6rem; font-size: 1.05rem; }
     .mc-way ol { margin: 0; padding-left: 1.2rem; line-height: 1.6; }
     .mc-addr { margin: 0 0 0.6rem; }
+    .mc-way, .mc-way li { min-width: 0; overflow-wrap: anywhere; }
     .mc-addr code { font-size: 1.05rem; padding: 0.35rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; }
   </style>
 </head>
@@ -152,6 +153,8 @@
       </div>
     </section>
 
+
+    <div data-shell="foot"></div>
   </main>
 
   <script src="js/core/config.js"></script>

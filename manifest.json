@@ -15,7 +15,7 @@
   ],
   "shortcuts": [
     { "name": "All games", "url": "browse.html" },
-    { "name": "Pinned", "url": "library.html" },
+    { "name": "My games", "url": "library.html" },
     { "name": "Activity", "url": "stats.html" }
   ]
 }

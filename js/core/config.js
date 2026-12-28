@@ -84,6 +84,10 @@
         "vWnGfBdQCvXZo5s-7DmCIIQDNGg8XVWC2RbsT-eT2FY"
     },
 
+    /* CAPTCHA on sign-up, sign-in and password reset (public site key; the
+       secret lives in Supabase). Empty switches it off. */
+    turnstileSiteKey: "0x4AAAAAAHFL8BSiEKzPA0Zz",
+
     /* Used when backend === "node". Empty means same origin.
        Also doubles as the base for /api/turn (see below) — a deployed
        Cloudflare Worker that mints TURN credentials server-side. */

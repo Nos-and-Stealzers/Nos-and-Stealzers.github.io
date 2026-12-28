@@ -132,6 +132,58 @@
 
   var refreshing = null;
 
+  /* ------------------------------------------------------------- captcha */
+
+  var turnstileLoading = null;
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve();
+    if (turnstileLoading) return turnstileLoading;
+    turnstileLoading = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.onload = resolve;
+      s.onerror = function () {
+        turnstileLoading = null;
+        s.remove();
+        reject(fail("The human check couldn't load. Check your connection or blocker, then try again.", 0));
+      };
+      document.head.appendChild(s);
+    });
+    return turnstileLoading;
+  }
+
+  /* One fresh token per request (they can only be used once). Nothing shows
+     unless Cloudflare wants the visitor to tick the box. Resolves to the
+     request body with the token added. */
+  function withCaptcha(body) {
+    var key = SITE.turnstileSiteKey;
+    if (!key) return Promise.resolve(body);
+    return loadTurnstile().then(function () {
+      return new Promise(function (resolve, reject) {
+        var box = document.createElement("div");
+        box.setAttribute("style", "position:fixed;right:16px;bottom:16px;z-index:2147483647");
+        document.body.appendChild(box);
+        var id = null;
+        var done = function (failed, token) {
+          window.setTimeout(function () {
+            try { if (id !== null) window.turnstile.remove(id); } catch (e) {}
+            box.remove();
+          }, 0);
+          if (failed) return reject(fail("The human check didn't finish. Try again.", 0));
+          body.gotrue_meta_security = { captcha_token: token };
+          resolve(body);
+        };
+        id = window.turnstile.render(box, {
+          sitekey: key,
+          appearance: "interaction-only",
+          callback: function (token) { done(false, token); },
+          "error-callback": function () { done(true); return true; },
+          "timeout-callback": function () { done(true); }
+        });
+      });
+    });
+  }
+
   function refresh() {
     if (!session || !session.refresh_token) return Promise.reject(fail("Signed out.", 401));
     if (refreshing) return refreshing;
@@ -270,13 +322,11 @@
     var address = email || (uname.toLowerCase() + "@accounts.arcadecampus.invalid");
     return rest("/profiles?select=id&username=eq." + encodeURIComponent(uname)).then(function (rows) {
       if (rows && rows.length) throw fail("That username is already taken.", 409);
-      return anonFetch("/auth/v1/signup", {
-        body: {
-          email: address,
-          password: password,
-          data: { username: uname, display_name: displayName || uname, created_by_staff: true }
-        }
-      });
+      return withCaptcha({
+        email: address,
+        password: password,
+        data: { username: uname, display_name: displayName || uname, created_by_staff: true }
+      }).then(function (payload) { return anonFetch("/auth/v1/signup", { body: payload }); });
     }).catch(function (err) {
       if (err && /profiles_username_key/i.test(err.message || "")) throw fail("That username is already taken.", 409);
       throw err;
@@ -578,13 +628,12 @@
     },
 
     signup: function (username, password, displayName, email) {
-      return call("/auth/v1/signup", {
-        method: "POST",
-        body: {
-          email: String(email).trim().toLowerCase(),
-          password: password,
-          data: { username: username, display_name: displayName || username }
-        }
+      return withCaptcha({
+        email: String(email).trim().toLowerCase(),
+        password: password,
+        data: { username: username, display_name: displayName || username }
+      }).then(function (payload) {
+        return call("/auth/v1/signup", { method: "POST", body: payload });
       }).then(function (body) {
         if (!body || !body.access_token) {
           /* Supabase Auth deliberately never says "that email is already registered" outright (it would let anyone probe… */
@@ -616,7 +665,8 @@
        with proof it's yours: its password, or a code sent to the email. */
     replaceAccountWithPassword: function (email, password) {
       email = String(email || "").trim().toLowerCase();
-      return anonFetch("/auth/v1/token?grant_type=password", { body: { email: email, password: password || "" } })
+      return withCaptcha({ email: email, password: password || "" })
+        .then(function (payload) { return anonFetch("/auth/v1/token?grant_type=password", { body: payload }); })
         .catch(function (err) {
           if (err && (err.status === 400 || err.status === 401)) throw fail("That isn't the old account's password.", 401);
           throw err;
@@ -647,9 +697,8 @@
       return rpc("email_for_login", { identifier: String(identifier || "").trim(), pw: password || "" })
         .then(function (email) {
           if (!email) throw fail("Wrong username/email or password.", 401);
-          return call("/auth/v1/token?grant_type=password", {
-            method: "POST",
-            body: { email: email, password: password }
+          return withCaptcha({ email: email, password: password }).then(function (payload) {
+            return call("/auth/v1/token?grant_type=password", { method: "POST", body: payload });
           });
         })
         .then(function (body) {
@@ -684,9 +733,8 @@
       if (!session) return Promise.reject(fail("Signed out.", 401));
       /* Re-authenticate first: GoTrue would otherwise let anyone holding the
          tab change the password without knowing the old one. */
-      return call("/auth/v1/token?grant_type=password", {
-        method: "POST",
-        body: { email: session.user.email, password: current }
+      return withCaptcha({ email: session.user.email, password: current }).then(function (payload) {
+        return call("/auth/v1/token?grant_type=password", { method: "POST", body: payload });
       }).catch(function () {
         throw fail("Current password is wrong.", 403);
       }).then(function () {
@@ -697,9 +745,8 @@
     /* Forgot-password flow. */
     requestPasswordReset: function (email) {
       var redirectTo = encodeURIComponent(window.location.origin + "/reset-password.html");
-      return call("/auth/v1/recover?redirect_to=" + redirectTo, {
-        method: "POST",
-        body: { email: String(email).trim().toLowerCase() }
+      return withCaptcha({ email: String(email).trim().toLowerCase() }).then(function (payload) {
+        return call("/auth/v1/recover?redirect_to=" + redirectTo, { method: "POST", body: payload });
       }).then(function () { return { ok: true }; })
         .catch(function () { return { ok: true }; });
     },

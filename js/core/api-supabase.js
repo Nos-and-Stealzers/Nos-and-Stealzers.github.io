@@ -91,6 +91,7 @@
   }
 
   var TOKEN_KEY = "ach:sb-session";
+  var SAVE_CACHE = "ach-cloud-saves";
 
 
   /* ------------------------------------------------------------- session */
@@ -103,7 +104,10 @@
     selfProfile = null;
     try {
       if (next) window.localStorage.setItem(TOKEN_KEY, JSON.stringify(next));
-      else window.localStorage.removeItem(TOKEN_KEY);
+      else {
+        window.localStorage.removeItem(TOKEN_KEY);
+        if (window.caches) window.caches.delete(SAVE_CACHE).catch(function () {});
+      }
     } catch (e) { /* private mode */ }
   }
 
@@ -630,7 +634,10 @@
     replaceAccountWithCode: function (email, code) {
       return anonFetch("/rest/v1/rpc/replace_account_with_code",
         { body: { p_email: String(email || "").trim(), p_code: String(code || "").trim() } })
-        .then(function () { return { ok: true }; }, replaceError);
+        .then(function (ok) {
+          if (ok === false) throw fail("That code is wrong or has expired. After 5 tries, ask for a new one.", 401);
+          return { ok: true };
+        }, replaceError);
     },
 
     login: function (identifier, password) {
@@ -1588,16 +1595,42 @@
         .then(function (keys) { return { ok: true, keys: keys }; });
     },
 
+    /* A save can be several MB and was downloaded again every time a game
+       opened, which is what used up the data allowance. Keep the last copy
+       on this device and fetch only the timestamp; download again only when
+       the account's copy has changed. */
     getGameSave: function (host) {
       if (!session) return Promise.reject(fail("Signed out.", 401));
-      return rest("/game_saves?select=payload,keys,updated_at&user_id=eq." +
-                  session.user.id + "&host=eq." + encodeURIComponent(host))
-        .then(one)
-        .then(function (row) {
-          return row
-            ? { payload: row.payload || {}, keys: row.keys, updatedAt: ms(row.updated_at) }
-            : { payload: {}, keys: 0, updatedAt: 0 };
-        });
+      var user = session.user.id;
+      var none = { payload: {}, keys: 0, updatedAt: 0 };
+      var at = "/__save-cache/" + user + "/" + encodeURIComponent(host);
+      function download(cache) {
+        return rest("/game_saves?select=payload,keys,updated_at&user_id=eq." +
+                    user + "&host=eq." + encodeURIComponent(host))
+          .then(one)
+          .then(function (row) {
+            if (!row) return none;
+            var out = { payload: row.payload || {}, keys: row.keys, updatedAt: ms(row.updated_at) };
+            if (cache) cache.put(at, new Response(JSON.stringify(out))).catch(function () {});
+            return out;
+          });
+      }
+      var opened = window.caches
+        ? window.caches.open(SAVE_CACHE).catch(function () { return null; })
+        : Promise.resolve(null);
+      return opened.then(function (cache) {
+        if (!cache) return download(null);
+        return cache.match(at)
+          .then(function (hit) { return hit ? hit.json() : null; })
+          .catch(function () { return null; })
+          .then(function (held) {
+            if (!held) return download(cache);
+            return API.gameSaveStamp(host).then(function (stamp) {
+              if (!stamp) return none;
+              return stamp === held.updatedAt ? held : download(cache);
+            });
+          });
+      });
     },
 
     /* Just the row's timestamp — cheap enough to check before every upload. */
@@ -1823,7 +1856,10 @@
       return rpc("request_email_code");
     },
     verifyEmailCode: function (code) {
-      return rpc("verify_email_code", { code: String(code || "") });
+      return rpc("verify_email_code", { code: String(code || "") }).then(function (ok) {
+        if (ok === false) throw fail("That code is not right.", 400);
+        return ok;
+      });
     },
     myEmailVerified: function () {
       return rpc("my_email_verified");

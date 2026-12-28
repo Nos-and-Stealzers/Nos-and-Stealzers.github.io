@@ -3,7 +3,7 @@
    pepersfight's Build files, which are version-stamped in their URLs and cached
    so returning players skip the wasm download. Bump SHELL_VERSION after a deploy. */
 
-var SHELL_VERSION = "ach-shell-v151";
+var SHELL_VERSION = "ach-shell-v152";
 
 /* Pepersfight build files are version-stamped in their URL (?v=x.y.z), so a cached
    copy can never go stale: the first visit fills this cache and repeat visits skip
@@ -102,7 +102,7 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (key) {
-        if (key === SHELL_VERSION || key === PF_BUILD_CACHE) return null;
+        if (key === SHELL_VERSION || key === PF_BUILD_CACHE || key === "ach-cloud-saves") return null;
         return caches.delete(key);   // old shells AND stale game-version build caches
       }));
     }).then(function () { return self.clients.claim(); })

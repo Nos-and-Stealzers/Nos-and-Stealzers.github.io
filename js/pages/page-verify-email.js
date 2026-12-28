@@ -68,7 +68,9 @@
       API.verifyEmailCode(code).then(function () {
         /* Refresh the session so emailVerified flips everywhere. */
         UI.toast("Email verified 🎉");
-        var next = new URLSearchParams(location.search).get("next") || "index.html";
+        var next = new URLSearchParams(location.search).get("next") || "";
+        /* Only ever bounce to a page on this site (never javascript: or another host). */
+        if (!/^[a-z0-9_-]+\.html(\?.*)?$/i.test(next)) next = "index.html";
         window.location.href = next;
       }).catch(function (err) {
         submit.disabled = false;

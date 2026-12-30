@@ -827,7 +827,17 @@
     return window.API.getGameSave(rowKey).then(function (cloud) {
       if (!cloud || !cloud.payload || (!cloud.payload.z && !cloud.payload.j)) return { none: true };
       var rec = gameRec(rowKey, origin);
-      if (!force && rec && rec.at && cloud.updatedAt <= rec.at) return { current: true };
+      var upToDate = !force && rec && rec.at && cloud.updatedAt <= rec.at;
+      /* "Up to date" is only a note on the hub's side. If this game's own storage
+         was cleared since (school wipe, new profile), the note is wrong and the
+         save must come back down. */
+      return (upToDate ? deviceStillHasSave(origin, rec) : Promise.resolve(false)).then(function (hasIt) {
+        if (upToDate && hasIt) return { current: true };
+        return restoreFromCloud(cloud, rec, force);
+      });
+    });
+
+    function restoreFromCloud(cloud, rec, force) {
       return unpack(cloud.payload).then(function (saved) {
         if (!saved) return { none: true };
         /* The game hasn't started yet, so this host's Unity folder comes from
@@ -879,7 +889,23 @@
           });
         });
       });
-    });
+    }
+  }
+
+  /* Does this origin still hold any of the keys the last sync recorded? Only
+     answers "no" when it can tell for certain; anything unclear keeps the old
+     shortcut so a flaky bridge never causes extra writes. */
+  function deviceStillHasSave(origin, rec) {
+    var ids = Object.keys((rec && rec.keys) || {}).filter(function (id) { return id.charAt(0) === "l" || id.charAt(0) === "c"; });
+    if (!ids.length) return Promise.resolve(true);
+    return ask(origin, { action: "index" }).then(function (idx) {
+      if (!idx || !idx.local) return true;
+      var cookies = idx.cookies || [];
+      return ids.some(function (id) {
+        var name = id.slice(2);
+        return id.charAt(0) === "l" ? Object.prototype.hasOwnProperty.call(idx.local, name) : cookies.indexOf(name) !== -1;
+      });
+    }).catch(function () { return true; });
   }
 
   /* The player chose this device's progress over a different cloud save.

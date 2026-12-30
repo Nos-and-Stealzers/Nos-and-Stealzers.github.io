@@ -360,8 +360,24 @@
             return null;
           }, function () { return null; });
         }
-        return window.GameSaves.saveGame(game, origin, r.info, { toPrev: true }).catch(function () {})
-          .then(function () { return window.GameSaves.loadGame(game, origin, null, true); });
+        /* Loading replaces this device's progress, so its copy must be safe in the
+           account first. If that backup didn't happen, ask again rather than lose it. */
+        return window.GameSaves.saveGame(game, origin, r.info, { toPrev: true }).then(function (b) {
+          return !!(b && (b.uploaded || b.empty));
+        }, function () { return false; }).then(function (backedUp) {
+          var go = function () { return window.GameSaves.loadGame(game, origin, null, true); };
+          if (backedUp) return go();
+          var again = window.Dialogs && window.Dialogs.confirm ? window.Dialogs.confirm({
+            title: "Couldn't back up this device's progress",
+            body: "This device's progress for " + game.title + " could not be saved to your account first (offline or too large). " +
+              "Loading the cloud save now would replace it for good. Keep this device's progress?",
+            confirmLabel: "Keep this device's progress", danger: false
+          }) : Promise.resolve(!window.confirm("This device's progress could not be backed up. Load the cloud save anyway and lose it?"));
+          return again.then(function (keep) {
+            if (keep) { markSaved("kept this device's progress (backup failed)", "warn"); return null; }
+            return go();
+          });
+        });
       });
     }).catch(function () { return null; });
   }

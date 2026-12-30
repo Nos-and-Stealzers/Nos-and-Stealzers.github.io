@@ -95,6 +95,27 @@ var SHELL = [
   "manifest.json"
 ];
 
+/* Offline navigation: exact URL, then the same page ignoring ?query (the page reads
+   its own query), then "/" -> index.html, then 404.html, then the home page. Chained
+   on purpose: `caches.match(a) || caches.match(b)` always picks the first promise. */
+function offlinePage(request, url) {
+  var path = url.pathname;
+  var tries = [
+    function () { return caches.match(request); },
+    function () { return caches.match(request, { ignoreSearch: true }); },
+    function () { return /\/$/.test(path) ? caches.match(path + "index.html") : null; },
+    function () { return caches.match("404.html"); },
+    function () { return caches.match("index.html"); }
+  ];
+  return tries.reduce(function (chain, next) {
+    return chain.then(function (hit) { return hit || next(); });
+  }, Promise.resolve(null)).then(function (hit) {
+    return hit || new Response("You are offline and this page was never saved.", {
+      status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+    });
+  });
+}
+
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(SHELL_VERSION).then(function (cache) {
@@ -154,15 +175,15 @@ self.addEventListener("fetch", function (event) {
     event.respondWith(
       fetch(request)
         .then(function (response) {
-          var copy = response.clone();
-          caches.open(SHELL_VERSION).then(function (c) { c.put(request, copy); });
+          /* Only keep good pages: caching a 404/500 would replace the working copy
+             that the offline fallback needs. */
+          if (response && response.status === 200) {
+            var copy = response.clone();
+            caches.open(SHELL_VERSION).then(function (c) { c.put(request, copy); });
+          }
           return response;
         })
-        .catch(function () {
-          return caches.match(request).then(function (hit) {
-            return hit || caches.match("404.html") || caches.match("index.html");
-          });
-        })
+        .catch(function () { return offlinePage(request, url); })
     );
     return;
   }

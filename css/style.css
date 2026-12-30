@@ -3242,7 +3242,7 @@ html[data-skin="paper"] .utag.is-dev, html[data-skin="linen"] .utag.is-dev { --t
 .set-auto-note { display: none; }
 
 @media (max-width: 760px) {
-  .set { grid-template-columns: 1fr; gap: 1rem; }
+  .set { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .set-nav {
     position: static; flex-direction: row; flex-wrap: wrap; gap: 0.35rem;
     padding: 0.5rem 0;

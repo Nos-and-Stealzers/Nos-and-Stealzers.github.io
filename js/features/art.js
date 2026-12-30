@@ -116,6 +116,8 @@
 
   /* --- public --- */
 
+  var coverCount = 0;
+
   function cover(game, opts) {
     opts = opts || {};
     var seed = hash(game.id || game.title || "x");
@@ -133,7 +135,9 @@
     });
 
     var defs = node("defs");
-    var gradId = "ag-" + seed.toString(36);
+    /* Unique per drawing: the same game can be on a page twice, and a
+       repeated id breaks url(#id) when the first copy is hidden. */
+    var gradId = "ag-" + seed.toString(36) + "-" + (coverCount++).toString(36);
     var lg = node("linearGradient", { id: gradId, x1: "0", y1: "0", x2: "1", y2: "1" });
     lg.appendChild(node("stop", { offset: "0", "stop-color": pair[0] }));
     lg.appendChild(node("stop", { offset: "1", "stop-color": pair[1] }));

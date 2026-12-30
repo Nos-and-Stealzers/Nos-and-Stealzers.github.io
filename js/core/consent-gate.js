@@ -107,7 +107,7 @@
           '<li>Games and videos are third-party and provided as-is.</li>' +
           '<li>We store no ad or analytics trackers, and never sell your data.</li>' +
         '</ul>' +
-        '<label class="cg-check" for="cg-agree">' +
+        '<div class="cg-check">' +
           '<input type="checkbox" id="cg-agree">' +
           '<label for="cg-agree">I have read and agree to the ' +
             '<a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> ' +
@@ -115,7 +115,7 @@
             '<a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a>' +
             ', and I am old enough to use this site (or have permission from a ' +
             'parent, guardian or school).</label>' +
-        '</label>' +
+        '</div>' +
         '<div class="cg-actions">' +
           '<button type="button" class="cg-btn cg-accept" id="cg-accept" disabled>' +
             'Agree &amp; enter</button>' +

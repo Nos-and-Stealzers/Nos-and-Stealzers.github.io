@@ -220,10 +220,25 @@
       "Content-Type": "application/json"
     }, opts.headers || {});
 
+    /* A request that never answers (a network that silently drops the host)
+       used to leave every page waiting forever. Give small requests a
+       deadline; big save uploads keep waiting as long as they need to. */
+    var payload = opts.body === undefined ? undefined : JSON.stringify(opts.body);
+    var limit = opts.timeout || (payload && payload.length > 1000000 ? 0 : 45000);
+    var ctl = limit && typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctl ? window.setTimeout(function () { ctl.abort(); }, limit) : 0;
+
     return fetch(URL_BASE + path, {
       method: opts.method || "GET",
       headers: headers,
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+      body: payload,
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (res) {
+      window.clearTimeout(timer);
+      return res;
+    }, function (err) {
+      window.clearTimeout(timer);
+      throw err;
     }).catch(function (err) {
       /* fetch only rejects when nothing came back at all. */
       throw fail(navigator.onLine === false
@@ -600,7 +615,7 @@
     health: { ok: true, supabase: true },
 
     available: function () {
-      return rest("/game_stats?select=game_id&limit=1")
+      return rest("/game_stats?select=game_id&limit=1", { timeout: 12000 })
         .then(function () { return true; })
         .catch(function (err) {
           /* A 404 here means the schema was never applied — worth saying so

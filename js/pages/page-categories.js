@@ -22,6 +22,17 @@
     });
 
     var samples = document.getElementById("samples");
+    var reserve = 220;
+    var io = null;
+    if ("IntersectionObserver" in window) {
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          io.unobserve(en.target);
+          if (en.target._fill) { en.target._fill(); en.target._fill = null; }
+        });
+      }, { rootMargin: "700px 0px" });
+    }
     Catalog.categories.forEach(function (cat) {
       var pool = Catalog.playable.filter(function (g) { return g.category === cat.id; });
       if (!pool.length) return;
@@ -42,7 +53,16 @@
       section.appendChild(strip);
       samples.appendChild(section);
 
-      UI.render(strip, Catalog.sort(pool, "random").slice(0, 10), { desc: false });
+      // ~16k DOM nodes if every strip is built up front, so each strip is filled
+      // in only when it nears the viewport. Its height is reserved meanwhile so
+      // the scrollbar and anchor jumps stay stable.
+      strip.style.minHeight = reserve + "px";
+      strip._fill = function () {
+        UI.render(strip, Catalog.sort(pool, "random").slice(0, 10), { desc: false });
+        strip.style.minHeight = "";
+        reserve = Math.max(120, strip.offsetHeight || reserve);
+      };
+      if (io) io.observe(strip); else strip._fill();
     });
   }
 

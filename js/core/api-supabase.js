@@ -113,7 +113,9 @@
 
   function fail(message, status) {
     var err = new Error(message);
-    err.status = status || 400;
+    /* 0 means "never reached the server"; keep it so callers can tell a dead
+       connection from a rejected password. */
+    err.status = status === 0 ? 0 : (status || 400);
     return err;
   }
 
@@ -141,8 +143,14 @@
     turnstileLoading = new Promise(function (resolve, reject) {
       var s = document.createElement("script");
       s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      s.onload = resolve;
+      var giveUp = window.setTimeout(function () { s.onerror(); }, 15000);
+      s.onload = function () {
+        window.clearTimeout(giveUp);
+        if (window.turnstile && typeof window.turnstile.render === "function") resolve();
+        else s.onerror();
+      };
       s.onerror = function () {
+        window.clearTimeout(giveUp);
         turnstileLoading = null;
         s.remove();
         reject(fail("The human check couldn't load. Check your connection or blocker, then try again.", 0));
